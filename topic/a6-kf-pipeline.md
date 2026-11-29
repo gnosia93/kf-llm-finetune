@@ -95,6 +95,14 @@ def my_pipeline(raw_data: Input[Dataset]):
 
 이러한 복잡한 스토리지 연동과 데이터 추적 과정은 KFP 런타임이 뒤에서 자동으로 처리해 주므로, 개발자는 파이썬 함수의 파라미터에 원하는 변수명과 함께 Input[Dataset], Output[Model] 같은 타입 힌트만 선언해 주면 됩니다. 컨테이너 실행 전후로 KFP가 스토리지의 파일을 로컬 경로로 미리 가져다 놓고 다시 업로드하는 과정을 완벽히 대행해 주기 때문입니다. 결과적으로 개발자는 클라우드 스토리지의 버킷 주소나 API를 전혀 알 필요 없이, 할당받은 artifact.path를 마치 내 컴퓨터의 일반 유닉스(Unix) 로컬 파일이나 디렉터리처럼 읽고 쓰는 것만으로 파이프라인의 데이터 흐름을 매끄럽게 연결할 수 있습니다.
 
+## 파라미터 기반의 파이프라인 실행과 실험(Experiment) 계층 관리 ##
+
+모델 훈련에 사용되는 학습률(lr)이나 에폭 수(epochs) 같은 하이퍼파라미터는 컴포넌트 코드 내부에 하드코딩하지 않고, 전체 파이프라인의 입구 역할을 하는 @dsl.pipeline 함수의 인자(기본값 포함)로 열어두는 것이 정석입니다. 이렇게 설계해 두면 코드를 수정하거나 도커 이미지를 재빌드하지 않고도, KFP 웹 대시보드 UI나 파이썬 실행 스크립트(kfp.Client)에서 원하는 값만 덮어써서 즉시 재실행할 수 있습니다.
+또한 KFP는 작업의 설계도인 파이프라인(Pipeline), 목적별로 실행 기록을 묶어주는 상위 폴더 개념의 실험(Experiment), 그리고 실제 파라미터를 주입해 한 번 실행한 결과물인 런(Run)의 3단계 계층 구조로 워크플로우를 관리합니다. 사용자가 클라이언트 코드나 UI에서 특정 실험(Experiment)을 지정해 실행을 트리거하면, 해당 실행에 사용된 모든 파라미터와 평가 
+지표가 별도의 외부 DB 구축 없이도 KFP 내장 메타데이터 DB(MLMD)에 자동으로 기록되어 실험 간의 성능을 손쉽게 비교하고 추적할 수 있습니다.
+
+![](https://github.com/gnosia93/kf-llm-finetune/blob/main/images/kfp_experiment_run_hierarchy_architecture.jpg)
+
 
 ## KubeFlow & MLflow Hybrid ##
 ![](https://github.com/gnosia93/kf-llm-finetune/blob/main/images/kfp_mlflow_hybrid_architecture.jpg)
