@@ -186,3 +186,102 @@ CT는 Continuous Training(지속적 학습)의 약자로, 새로운 데이터가
 * 규제 대응 및 실험 재현성 보장: 특정 데이터에 개인정보나 오염 이슈가 발생했을 때 해당 데이터로 학습된 모든 파생 모델을 즉시 색출해 폐기할 수 있으며, 과거의 우수 모델 성능을 누구나 100% 동일하게 재현할 수 있다.
 
 한편, MLflow는 훈련 스크립트(train.py) 내부에서 개발자가 직접 코드로 기록한 스냅샷만 알 수 있을 뿐 앞단의 데이터 전처리 과정까지는 자동으로 파악하지 못한다. 따라서 실무 하이브리드 구조에서는 훈련 컴포넌트가 MLflow에 모델을 기록할 때 kfp_run_id와 전처리된 데이터의 S3 경로(processed_data.uri)를 태그 및 파라미터로 함께 남긴다. 이를 통해 평소에는 MLflow UI에서 모델 성능과 배포 버전을 편리하게 관리하다가도, 데이터 출처나 전처리 이력을 역추적해야 할 때는 기록된 kfp_run_id를 통해 KFP의 전체 리니지 그래프로 즉시 연결되는 완벽한 End-to-End 추적 체계를 완성할 수 있다.
+
+* pipelines/pipeline.py
+```
+from kfp import dsl
+from kfp.dsl import Input, Output, Dataset
+
+COMMON_IMAGE = "my-registry/ml-app:v1.1"
+
+@dsl.container_component
+def preprocess_op(raw_s3_uri: str, output_data: Output[Dataset]):
+    return dsl.ContainerSpec(
+        image=COMMON_IMAGE,
+        command=["python", "src/preprocess.py"],
+        args=["--input-uri", raw_s3_uri, "--output-path", output_data.path]
+    )
+
+@dsl.container_component
+def train_op(
+    input_data: Input[Dataset],
+    kfp_run_id: str,
+    mlflow_uri: str,
+    experiment_name: str,
+    lr: float
+):
+    return dsl.ContainerSpec(
+        image=COMMON_IMAGE,
+        command=["python", "src/train.py"],
+        args=[
+            "--data-path", input_data.path,   # 컨테이너 내부 로컬 파일 경로
+            "--data-uri", input_data.uri,     # 실제 S3 저장 경로 (예: s3://mlpipeline/v2/...)
+            "--kfp-run-id", kfp_run_id,
+            "--mlflow-uri", mlflow_uri,
+            "--experiment-name", experiment_name,
+            "--lr", lr
+        ]
+    )
+
+@dsl.pipeline(name="end-to-end-lineage-pipeline")
+def my_pipeline(
+    raw_data_uri: str,
+    mlflow_uri: str = "http://kubeflow.svc",
+    experiment_name: str = "llm-sft-experiment",
+    lr: float = 0.001
+):
+    prep_task = preprocess_op(raw_s3_uri=raw_data_uri)
+    
+    train_task = train_op(
+        input_data=prep_task.outputs["output_data"],
+        # 실행 시점에 KFP가 현재 파이프라인의 고유 Run ID를 자동으로 치환해 주입
+        kfp_run_id=dsl.PIPELINE_JOB_ID_PLACEHOLDER,
+        mlflow_uri=mlflow_uri,
+        experiment_name=experiment_name,
+        lr=lr
+    )
+```
+
+* pipelines/pipeline.py
+```
+import argparse
+import mlflow
+import mlflow.pytorch
+import pandas as pd
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data-path", type=str, required=True)      # KFP가 마운트한 로컬 경로
+    parser.add_argument("--data-uri", type=str, required=True)       # KFP가 저장한 실제 S3 경로 (리니지용)
+    parser.add_argument("--kfp-run-id", type=str, required=True)     # KFP 실행 ID (리니지 연결 고리)
+    parser.add_argument("--mlflow-uri", type=str, required=True)
+    parser.add_argument("--experiment-name", type=str, required=True)
+    parser.add_argument("--lr", type=float, default=0.001)
+    args = parser.parse_args()
+
+    # 1. MLflow 서버 연결 및 실험(Experiment) 지정
+    mlflow.set_tracking_uri(args.mlflow_uri)
+    mlflow.set_experiment(args.experiment_name)
+
+    # 2. 데이터 로드 및 모델 학습
+    df = pd.read_parquet(args.data_path)
+    # ... 모델 학습 로직 수행 ...
+    val_loss = 0.142
+
+    # 3. MLflow 기록 (모델 리니지 연결 및 모델 저장)
+    with mlflow.start_run() as run:
+        # KFP와 연결되는 핵심 리니지 정보 기록
+        mlflow.set_tag("kfp_run_id", args.kfp_run_id)
+        mlflow.log_param("processed_data_uri", args.data_uri)
+        mlflow.log_param("data_rows", len(df))
+        
+        # 하이퍼파라미터 및 메트릭 기록
+        mlflow.log_param("learning_rate", args.lr)
+        mlflow.log_metric("val_loss", val_loss)
+        
+        # 최종 모델 아티팩트 저장 (MLflow Model Registry 연동 가능)
+        # mlflow.pytorch.log_model(model, artifact_path="model")
+
+if __name__ == "__main__":
+    main()
+```
