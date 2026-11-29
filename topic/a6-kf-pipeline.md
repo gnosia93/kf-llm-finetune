@@ -88,6 +88,7 @@ def my_pipeline(raw_data: Input[Dataset]):
 ### 2. 중앙 객체 스토리지 기반의 저장 구조 ###
 
 모든 아티팩트는 KFP 클러스터 설치 시 미리 지정해 둔 하나의 중앙 객체 스토리지(AWS S3, GCP GCS, 온프레미스 MinIO 등)에 저장됩니다. 이때 하나의 버킷 아래 파이프라인 이름 / 실행 ID(Run ID) / 컴포넌트 이름 / 출력 키 순서로 폴더가 계층적으로 자동 생성되므로, 수많은 실험을 반복하더라도 데이터가 덮어씌워질 걱정 없이 완벽한 실험 재현성과 단계별 캐싱(Caching)이 보장됩니다. 다만, 수백 GB 이상의 초고용량 데이터나 수백만 장의 이미지를 처리할 때는 네트워크 전송 병목을 줄이기 위해 예외적으로 공유 디스크인 PVC를 마운트해 직접 읽고 쓰는 방식을 사용하기도 합니다.
+
 ![](https://github.com/gnosia93/kf-llm-finetune/blob/main/images/kfp_artifact_storage_architecture.jpg)
 
 ### 3. 유닉스(Unix) 파일처럼 다루는 심리스(Seamless)한 개발 방식 ###
