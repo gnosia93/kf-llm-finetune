@@ -33,7 +33,7 @@ This workshop does not treat model training and MLOps as separate disciplines. I
 
 ### Appendix ###
 
-* [kfp 구성요소](https://github.com/gnosia93/llm-pipeline/blob/main/topic/a6-kf-pipeline.md)
+* [Kubeflow MLOps 아키텍처](https://github.com/gnosia93/llm-pipeline/blob/main/topic/a6-kf-pipeline.md)
 * [LoRA (Low-Rank Adaptation) 핵심 원리](https://github.com/gnosia93/llm-train-ft/blob/main/topic/a1-lora.md)
 * [LR Schedule & Weight Decay](https://github.com/gnosia93/llm-train-ft/blob/main/topic/a2-lr-schedule.md)
 * [딥러닝 트러블슈팅 가이드](https://github.com/gnosia93/llm-train-ft/blob/main/topic/a3-top-20.md)
