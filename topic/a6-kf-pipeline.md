@@ -140,3 +140,5 @@ MLflow는 모델 학습 과정에서 발생하는 하이퍼파라미터, 평가 
 > **4. 캐싱(Caching) 함정 주의 및 주기적 실행**
 > * **캐싱 주의:** KFP는 기본값이 `cache=True`이므로 코드와 입력 인자가 같으면 이전 결과를 재사용한다. 외부 DB에서 매일 최신 데이터를 긁어오는 수집 단계는 반드시 `set_caching_options(False)`로 꺼두어야 과거 데이터가 재사용되는 사고를 막을 수 있다.
 > * **자동화:** 매일/매주 정기적인 재학습이 필요하다면 `client.create_recurring_run()` 또는 UI의 **Recurring Runs(Cron 스케줄)** 기능을 활용한다.
+
+## CI/CD, KFP, MLflow 기반 End-to-End MLOps 아키텍처 ##
