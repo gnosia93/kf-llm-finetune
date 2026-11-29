@@ -157,7 +157,7 @@ MLflow는 모델 학습 과정에서 발생하는 하이퍼파라미터, 평가 
 * 이벤트 기반 트리거 (Event Trigger): Airflow의 S3KeySensor나 Argo Events 등을 이용해 S3 버킷에 신규 데이터가 업로드되는 순간을 감지하고, 해당 파일의 S3 경로를 동적으로 추출해 파이프라인을 자동 실행한다.
 * 스케줄 트리거 (Scheduled Trigger): 매일 새벽이나 매주 특정 시간처럼 정해진 주기에 맞춰 정기 재학습이 필요할 때 Cron 스케줄러(KFP Recurring Run 등)를 통해 자동 실행한다.
 
-![](https://github.com/gnosia93/kf-llm-finetune/blob/main/images/kfp_mlflow_end_to_end_architecture.jpg)
+![](https://github.com/gnosia93/kf-llm-finetune/blob/main/images/kf-mlops-arch.jpg)
 
 CT는 Continuous Training(지속적 학습)의 약자로, 새로운 데이터가 유입되거나 기존 모델의 성능이 떨어졌을 때 사람이 일일이 개입하지 않아도 머신러닝 모델을 자동으로 재학습시키는 MLOps의 핵심 프로세스입니다.
 
