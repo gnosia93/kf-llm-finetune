@@ -142,3 +142,5 @@ MLflow는 모델 학습 과정에서 발생하는 하이퍼파라미터, 평가 
 > * **자동화:** 매일/매주 정기적인 재학습이 필요하다면 `client.create_recurring_run()` 또는 UI의 **Recurring Runs(Cron 스케줄)** 기능을 활용한다.
 
 ## CI/CD, KFP, MLflow 기반 End-to-End MLOps 아키텍처 ##
+
+![](https://github.com/gnosia93/kf-llm-finetune/blob/main/images/kfp_mlflow_end_to_end_architecture.jpg)
