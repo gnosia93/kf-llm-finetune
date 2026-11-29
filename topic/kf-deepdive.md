@@ -8,6 +8,37 @@
   1. **경량 메타데이터 아티팩트 반환:** 무거운 실제 데이터 파일은 PVC에 두되, 해당 데이터가 저장된 **PVC 경로와 스냅샷 버전을 기록한 가벼운 JSON 파일만 `Output[Artifact]`로 내보내** KFP의 리니지 그래프(DAG) 연결 고리를 유지한다.
   2. **MLflow 명시적 로깅:** 훈련 컴포넌트 실행 시 데이터의 해시값이나 스냅샷 ID를 `mlflow.set_tag()`로 명시적으로 기록하여 추후 모델 학습 데이터를 역추적할 수 있도록 보완한다.
 
+```
+import json
+from kfp import dsl
+from kfp.dsl import Input, Output, Artifact
+
+@dsl.component
+def preprocess_on_pvc(pvc_dir: str, meta_receipt: Output[Artifact]):
+    # 1. 무거운 500GB 실제 데이터는 빠른 공유 PVC 디스크에 직접 저장!
+    real_data_path = f"{pvc_dir}/2026-11-30/train_500gb.parquet"
+    # ... (500GB 파일 저장 로직) ...
+
+    # 2. KFP에게는 '영수증(JSON)'만 아티팩트로 넘김 (1KB라 S3 업로드 0.1초 컷!)
+    receipt = {
+        "pvc_path": real_data_path,
+        "data_version": "v20261130",
+        "row_count": 150000000
+    }
+    with open(meta_receipt.path, "w") as f:
+        json.dump(receipt, f)
+
+@dsl.component
+def train_on_pvc(meta_receipt: Input[Artifact]):
+    # 3. 훈련 파드는 영수증(JSON)을 열어보고, 적혀있는 PVC 경로에서 500GB 데이터를 바로 읽음!
+    with open(meta_receipt.path, "r") as f:
+        receipt = json.load(f)
+    
+    real_data_path = receipt["pvc_path"]
+    # ... (/mnt/pvc/... 에서 초고속으로 데이터 로드 후 학습) ...
+```
+
+
 ### Q2. KFP 자체에도 실험·아티팩트 기능이 있는데 굳이 MLflow를 함께 쓰는 이유는 무엇인가?
 * **문제 상황:** 두 도구를 동시에 운영하면 인프라 관리 포인트가 늘어나고 스토리지가 중복될 우려가 있다.
 * **해결 전략 (목적별 역할 분리 및 중복 저장 방지):**
