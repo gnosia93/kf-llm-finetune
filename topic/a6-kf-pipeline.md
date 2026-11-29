@@ -97,3 +97,4 @@ def my_pipeline(raw_data: Input[Dataset]):
 
 
 ## KubeFlow & MLflow Hybrid ##
+![](https://github.com/gnosia93/kf-llm-finetune/blob/main/images/kfp_mlflow_hybrid_architecture.jpg)
