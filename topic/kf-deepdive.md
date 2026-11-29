@@ -56,6 +56,38 @@ def train_on_pvc(meta_receipt: Input[Artifact]):
 * **해결 전략 (Git SHA 기반 자동 동기화):**
   * 파이프라인 코드에 이미지 태그를 수동으로 하드코딩하지 않고, **CI/CD 파이프라인에서 Git 커밋 해시(`<git-sha>`)를 이용해 빌드와 컴파일을 동기화**한다.
   * `src/` 코드가 수정되어 새 도커 이미지(`ml-app:<git-sha>`)가 푸시되면, 이어지는 단계에서 해당 `<git-sha>` 태그를 주입해 `pipeline.yaml`을 자동으로 재컴파일하고 KFP 서버에 새 버전으로 등록함으로써 코드와 파이프라인 명세서를 1:1로 일치시킨다.
+```
+# .github/workflows/mlops-ci.yml
+name: Build Docker & Compile KFP
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-and-compile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 1. GitHub가 자동으로 만들어준 커밋 해시(앞 7자리 추출)를 환경변수로 등록
+      - name: Set Short Git SHA
+        run: echo "SHORT_SHA=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+
+      # 2. 해당 SHA 태그로 도커 이미지 빌드 및 푸시
+      - name: Build and Push Docker Image
+        run: |
+          docker build -t my-registry/ml-app:${{ env.SHORT_SHA }} .
+          docker push my-registry/ml-app:${{ env.SHORT_SHA }}
+
+      # 3. 파이프라인 컴파일 시 IMAGE_TAG 환경변수로 자동 주입!
+      - name: Compile KFP Pipeline YAML
+        env:
+          IMAGE_TAG: ${{ env.SHORT_SHA }}   # <--- 여기서 파이썬 코드로 전달됨!
+        run: |
+          python pipelines/pipeline.py
+```
 
 ### Q5. MLOps의 핵심은 자동화(CT)인데, 왜 LLM 파인튜닝은 수동 트리거를 권장하나?
 * **문제 상황:** 일반 정형 모델처럼 데이터가 들어올 때마다 LLM 파인튜닝을 자동 실행하면 막대한 비용과 품질 저하 문제가 발생한다.
