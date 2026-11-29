@@ -98,3 +98,13 @@ def my_pipeline(raw_data: Input[Dataset]):
 
 ## KubeFlow & MLflow Hybrid ##
 ![](https://github.com/gnosia93/kf-llm-finetune/blob/main/images/kfp_mlflow_hybrid_architecture.jpg)
+
+큐브플로우 파이프라인(KFP)과 MLflow를 함께 사용할 때는 아티팩트의 성격에 따라 저장소와 역할을 명확히 분리하여 효율성을 극대화합니다.
+
+### 1. 큐브플로우 파이프라인(KFP): 워크플로우 실행 및 중간 데이터 전달
+
+KFP는 전처리부터 학습, 평가로 이어지는 전체 파이프라인의 작업 흐름(Orchestration)을 제어하고, 단계 간에 오가는 대용량 중간 데이터(Dataset)를 처리하는 역할을 맡습니다. 전처리된 훈련 데이터는 중복 저장에 따른 스토리지 낭비와 네트워크 병목을 막기 위해 MLflow로 넘기지 않고 KFP 자체 객체 스토리지(S3/MinIO)에 보관하며, 이를 통해 파이프라인 단계별 캐싱(Caching)과 안정적인 데이터 파이프라이닝을 보장합니다.
+
+### 2. MLflow: 실험 지표 추적 및 최종 모델 관리
+
+MLflow는 모델 학습 과정에서 발생하는 하이퍼파라미터, 평가 지표(Metrics), 그리고 최종 산출물인 학습된 모델(Model)을 체계적으로 기록하고 버전을 관리하는 역할을 담당합니다. 훈련 컴포넌트가 학습을 마친 후 모델 가중치와 성능 리포트를 MLflow 서버(Model Registry)로 직접 전송하면, 이후 평가나 배포 단계에서는 무거운 모델 파일 대신 가벼운 mlflow_run_id 문자열만 주고받으며 MLflow에서 검증된 모델을 직접 불러와 운영 환경에 배포하게 됩니다.
