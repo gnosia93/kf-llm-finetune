@@ -1,3 +1,5 @@
+## Kubeflow Pipelines 핵심 아키텍처: 정의(Class)에서 실행(Instance)까지 ##
+
 ## Kubeflow Pipelines (KFP) 핵심 구성 요소 ##
 
 KFP는 파이썬 코드를 즉시 실행하지 않고, 쿠버네티스에서 실행될 **워크플로우 명세서(YAML/IR)**로 컴파일하기 위해 아래의 핵심 객체들을 사용한다.
