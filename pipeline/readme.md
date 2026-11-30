@@ -67,7 +67,9 @@ if __name__ == "__main__":
 ```
 
 ```
-cd kfp-artifact-demo && .venv/bin/python demo.py
+cd kfp-artifact-demo 
+uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python kfp pip
+.venv/bin/python demo.py
 ```
 
 
