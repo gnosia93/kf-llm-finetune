@@ -1,6 +1,6 @@
 ## Kubeflow Pipelines 핵심 아키텍처: 정의(Class)에서 실행(Instance)까지 ##
 
-
+![](https://github.com/gnosia93/kf-llm-finetune/blob/main/images/kfp-core-exec-architecture.jpg)
 
 왼쪽은 코드로 작성하는 정의이고, 오른쪽은 그 정의를 실제로 돌린 실행 기록이다. KFP 문서는 Step과 Component의 관계를 Run과 Pipeline의 관계처럼 "인스턴스화"라고 설명한다.(Step).
 
