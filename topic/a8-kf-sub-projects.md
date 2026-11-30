@@ -1,6 +1,8 @@
 
 현재 Kubeflow 공식 문서(Kubeflow Subprojects)에 있는 컴포넌트는 아래와 같습니다. 각 컴포넌트는 따로 설치해서 써도 되고, 배포판으로 한꺼번에 설치해도 됩니다.
 
+![](https://github.com/gnosia93/kf-llm-finetune/blob/main/images/kf-sub-projects.jpg)
+
 ### AI 라이프사이클 단계별 서브프로젝트
 
 | 단계 | 컴포넌트 | 하는 일 |
