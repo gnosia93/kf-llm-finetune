@@ -66,12 +66,13 @@ if __name__ == "__main__":
     print("metadata:", m.metadata)
 ```
 
+```
+cd kfp-artifact-demo && .venv/bin/python demo.py
+```
 
 
 
-
-
-
+* 디렉토리 구조
 ```
 kfp-artifact-demo/
 └── .venv/.         kfp 2.18.2를 설치한 임시 가상환경
