@@ -90,9 +90,6 @@ uv pip install --python .venv/bin/python kfp pip
 .venv/bin/python demo.py
 ```
 
-
-
-
 ### 클러스터에서 실행 ### 
 
 * make_dataset, train, artifact_demo는 일반 KFP 코드라서 클러스터에서도 동작한다.
@@ -109,3 +106,60 @@ import kfp
 client = kfp.Client(host="<KFP 엔드포인트>")
 client.create_run_from_pipeline_func(artifact_demo, arguments={"n_rows": 100}, experiment_name="demo")
 ```
+
+
+## IR YAML ##
+IR YAML은 Python으로 작성한 파이프라인을 KFP SDK로 컴파일해서 만든 파일이다. KFP UI에 업로드하거나 kfp.Client로 제출하는 게 바로 이 파일이고, 앞의 개념도에 나온 Pipeline Version이 이 파일 한 벌이다.
+
+```
+from kfp import compiler
+import demo
+compiler.Compiler().compile(demo.artifact_demo, "artifact_demo.yaml")
+```
+
+#### 파일 구성 (최상위 키 기준) ####
+
+
+| 섹션 | 내용 | demo.py에서 온 부분 |
+| :--- | :--- | :--- |
+| `components` | 컴포넌트별 입출력 정의 | 함수 시그니처. 예: `n_rows: int` → `NUMBER_INTEGER`, `Output[Dataset]` → `system.Dataset` |
+| `deploymentSpec` | 컴포넌트별 실행 방법(이미지, command, args) | `image: python:3.11`, 앞에서 본 pip 설치 스크립트, 함수 소스 코드 전체 |
+| `root` | 파이프라인 본체 DAG(task, 의존성, 데이터 연결) | `@dsl.pipeline` 함수 본문 |
+| `pipelineInfo` | 파이프라인 이름 | `name="artifact-demo"` |
+| `schemaVersion`, `sdkVersion` | 형식 버전, 컴파일한 SDK 버전 | `2.1.0`, `kfp-2.18.2` |
+
+* yaml
+```
+root:
+  dag:
+    tasks:
+      make-dataset:
+        componentRef:
+          name: comp-make-dataset
+        inputs:
+          parameters:
+            n_rows:
+              componentInputParameter: n_rows
+      train:
+        componentRef:
+          name: comp-train
+        dependentTasks:
+        - make-dataset
+        inputs:
+          artifacts:
+            dataset:
+              taskOutputArtifact:
+                outputArtifactKey: dataset
+                producerTask: make-dataset
+          parameters:
+            threshold:
+              componentInputParameter: threshold
+```
+* ds.outputs["dataset"]를 train에 넘긴 코드 한 줄이 위에서 두 가지로 바뀌었다. 하나는 make-dataset의 dataset 아티팩트를 입력으로 받는다는 연결이고, 다른 하나는 dependentTasks라는 실행 순서이다.
+
+* deploymentSpec에는 함수 소스 코드가 문자열로 통째로 들어 있다. 클러스터에서는 컨테이너가 이 문자열을 ephemeral_component.py 파일로 풀어 쓴 다음 실행한다. 그래서 이런 가벼운 Python 컴포넌트는 커스텀 이미지를 빌드하지 않아도 이 YAML 파일 하나만 있으면 된다.
+
+
+
+
+
