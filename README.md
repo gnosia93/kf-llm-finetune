@@ -36,6 +36,7 @@ This workshop does not treat model training and MLOps as separate disciplines. I
 
 ### Appendix ###
 * [KF 실무 아키텍처 심화 Q&A](https://github.com/gnosia93/kf-llm-finetune/blob/main/topic/kf-deepdive.md)
+* [KF Subprojects](https://github.com/gnosia93/kf-llm-finetune/blob/main/topic/a8-kf-sub-projects.md)
 * [LoRA (Low-Rank Adaptation) 핵심 원리](https://github.com/gnosia93/llm-train-ft/blob/main/topic/a1-lora.md)
 * [LR Schedule & Weight Decay](https://github.com/gnosia93/llm-train-ft/blob/main/topic/a2-lr-schedule.md)
 * [딥러닝 트러블슈팅 가이드](https://github.com/gnosia93/llm-train-ft/blob/main/topic/a3-top-20.md)
