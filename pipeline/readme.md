@@ -1,3 +1,9 @@
+
+![](https://github.com/gnosia93/kf-llm-finetune/blob/main/images/kfp-v2-execution-architecture.jpg)
+
+kubeflow 의 파이프라인 DAG 는 로컬 및 클러스터 모드 실행을 지원한다.
+
+
 ## 로컬 모드 실행 ##
 
 ### 1. 디렉토리 구조 ###
