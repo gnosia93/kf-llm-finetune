@@ -1,6 +1,85 @@
 ## 로컬 모드 실행 ##
 
+
+
+### pipeline - demo.py ###
 ```
+from kfp import dsl, local
+from kfp.dsl import Dataset, Input, Markdown, Metrics, Model, Output
+
+@dsl.component
+def make_dataset(n_rows: int, dataset: Output[Dataset]):
+    import csv
+    import random
+
+    random.seed(0)
+    with open(dataset.path, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["x", "label"])
+        for _ in range(n_rows):
+            x = random.random()
+            w.writerow([round(x, 4), int(x > 0.5)])
+    dataset.metadata["rows"] = n_rows
+
+@dsl.component
+def train(
+    dataset: Input[Dataset],
+    threshold: float,
+    model: Output[Model],
+    metrics: Output[Metrics],
+    report: Output[Markdown],
+) -> int:
+    import csv
+    import json
+
+    with open(dataset.path) as f:
+        rows = list(csv.DictReader(f))
+    correct = sum(int(float(r["x"]) > threshold) == int(r["label"]) for r in rows)
+    acc = correct / len(rows)
+
+    with open(model.path, "w") as f:  # 파일 -> model.uri 로 저장
+        json.dump({"type": "threshold-classifier", "threshold": threshold}, f)
+    model.metadata["framework"] = "demo"  # 메타데이터
+
+    metrics.log_metric("accuracy", round(acc, 4))  # 지표 -> metrics.metadata
+    metrics.log_metric("n_samples", len(rows))
+
+    with open(report.path, "w") as f:
+        f.write(f"# Train report\n\n- threshold: {threshold}\n- accuracy: {acc:.4f}\n")
+
+    return len(rows)  # 작은 값 -> parameter
+
+@dsl.pipeline(name="artifact-demo")
+def artifact_demo(n_rows: int = 100, threshold: float = 0.45) -> Model:
+    ds = make_dataset(n_rows=n_rows)
+    tr = train(dataset=ds.outputs["dataset"], threshold=threshold)
+    return tr.outputs["model"]
+
+if __name__ == "__main__":
+    local.init(runner=local.SubprocessRunner(use_venv=False), pipeline_root="./local_outputs")
+    result = artifact_demo()
+    m = result.output
+    print("=== pipeline output artifact ===")
+    print("type:", type(m).__name__)
+    print("name:", m.name)
+    print("uri:", m.uri)
+    print("metadata:", m.metadata)
+```
+
+
+
+
+
+
+
+```
+kfp-artifact-demo/
+└── .venv/.         kfp 2.18.2를 설치한 임시 가상환경
+└── demo.py
+└── local_outputs/  실행 결과(아티팩트 파일과 executor_output.json)
+└── run.log: 실행 로그
+└── setup.log
+
 local_outputs/                                  ← pipeline root
 └── artifact-demo-2026-11-30-15-24-10-286809/   ← run
     ├── make-dataset/                           ← step
