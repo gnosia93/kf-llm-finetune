@@ -81,7 +81,35 @@ if __name__ == "__main__":
     print("uri:", m.uri)
     print("metadata:", m.metadata)
 ```
+* ds는 "make-dataset" step을 가리키는 PipelineTask 이다. @dsl.pipeline 함수 안에서 컴포넌트를 호출하면 컴포넌트가 실제로 실행되지 않고, 대신 DAG에 step을 하나 추가하고, 그 step을 나타내는 객체를 돌려준다.
 
+`[실제 타입들]`
+```
+ds                     → PipelineTask
+ds.outputs.keys()      → ['dataset']
+ds.outputs['dataset']  → PipelineArtifactChannel {{channel:task=make-dataset;name=dataset;type=system.Dataset@0.0.1;}}
+tr.outputs.keys()      → ['model', 'metrics', 'report', 'Output']
+``` 
+
+`ds.outputs["dataset"]의 뜻`   
+* outputs는 그 step의 출력을 이름으로 꺼내 쓰는 dict 이다.
+* 키는 컴포넌트 함수 시그니처에 적은 이름으로, dataset: Output[Dataset]이면 키가 "dataset"이 된다.
+* 반환값(-> int)에는 "Output"이라는 이름이 자동으로 붙는다.
+* 꺼낸 값은 실제 데이터가 아니라 "make-dataset step의 dataset 출력"을 가리키는 참조이다.
+* 이 참조를 train(dataset=...)에 넘기면, 컴파일러가 IR YAML에 두 가지를 기록한다. 하나는 데이터 연결(taskOutputArtifact)이고, 다른 하나는 실행 순서(dependentTasks)로 실제 파일은 run이 실행될 때 KFP가 넘겨준다.
+
+`.output과 .outputs[...]의 차이`  
+* 출력이 하나뿐이면 ds.output과 ds.outputs["dataset"]는 동일하다.
+* train처럼 출력이 여러 개면 tr.output에서 AttributeError: The task has multiple outputs. Please reference the output by its name. 오류가 발생한다. 이때는 tr.outputs["model"]처럼 이름으로 접근해야 한다. 
+
+
+* 주의할 점: 파이프라인 입력도 참조이다. n_rows도 숫자가 아니라 PipelineParameterChannel 로서, 파이프라인 함수 안에서 n_rows > 50을 계산하면 ConditionOperation 객체가 나오고, 이 객체는 값과 상관없이 bool()이 항상 True 이다. 결국 일반 Python의 if n_rows > 50:은 늘 참 쪽 분기만 타기 때문에, 실행할 때의 값으로 분기하려면 with dsl.If(n_rows > 50):를 써야 한다.
+
+* 로컬에서 파이프라인 밖에서 호출하면 달라지는데, local.init()을 한 뒤 파이프라인 밖에서 task = make_dataset(n_rows=3)를 호출하면 컴포넌트가 바로 실행된다. 이때 task.outputs["dataset"]는 참조가 아니라 실제 Dataset 객체로서, `.path`로 파일을 열 수 있다.
+
+
+
+### 3. 로컬에서 실행 ###
 아래 명령어로 로컬 모드에서 파이프라인을 실행한다.
 ```
 cd kfp-artifact-demo 
@@ -90,7 +118,7 @@ uv pip install --python .venv/bin/python kfp pip
 .venv/bin/python demo.py
 ```
 
-### 클러스터에서 실행 ### 
+### 4. 클러스터에서 실행 ### 
 
 * make_dataset, train, artifact_demo는 일반 KFP 코드라서 클러스터에서도 동작한다.
 * local.init(...)을 호출한 뒤 artifact_demo()를 일반 함수처럼 부르면, KFP 백엔드 없이 내 PC에서 실행된다.
@@ -128,7 +156,7 @@ compiler.Compiler().compile(demo.artifact_demo, "artifact_demo.yaml")
 | `pipelineInfo` | 파이프라인 이름 | `name="artifact-demo"` |
 | `schemaVersion`, `sdkVersion` | 형식 버전, 컴파일한 SDK 버전 | `2.1.0`, `kfp-2.18.2` |
 
-* yaml
+* IR YAML
 ```
 root:
   dag:
