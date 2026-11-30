@@ -10,8 +10,7 @@
 * Run: Pipeline Version 하나를 특정 파라미터로 한 번 실행한 것으로, 실행 기록은 나중에 바뀌지 않는다.
 * Recurring Run: run을 만들어 내는 스케줄로서, Periodic(예: 2시간마다)이나 Cron 트리거가 올 때마다 같은 설정으로 새 run을 트리거 한다.
 * Step: run 안에서 컴포넌트가 실제로 한 번 실행된 것으로, step마다 별도 k8s Pod에서 동작한다. 루프 안에 있는 컴포넌트는 여러 번 실행될 수 있고, 조건문 때문에 실행되지 않을 수도 있다. (분기처리)
-* Output Artifact : step이 만든 데이터셋, 모델, 지표 파일은 Pipeline Root(S3, GCS 같은 오브젝트 스토리지)에 저장되는데, 이를 아티팩트라고 한다. 
-* ML Metadata: 실행 상태와 lineage는 ML Metadata에 기록된다. 메타 데이가 무엇인가 ? 
+* Output Artifact: step이 출력으로 선언한 결과물(데이터셋, 모델, 지표 등)이다. 파일 내용은 기본적으로 Pipeline Root(S3, GCS 등)에 저장되고, 이름, URI, 타입, 메타데이터는 ML Metadata에 기록된다.
 
 
 
