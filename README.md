@@ -31,7 +31,7 @@ This workshop does not treat model training and MLOps as separate disciplines. I
 
 * [C7. 운영 모델 배포]
 
-* [C8. Kubeflow MLOps/LLMOps 아키텍처 및 실무 가이드](https://github.com/gnosia93/llm-pipeline/blob/main/topic/a6-kf-pipeline.md)
+* [C8. Kubeflow Pipelines](https://github.com/gnosia93/llm-pipeline/blob/main/topic/a6-kf-pipeline.md)
 
 
 ### Appendix ###
