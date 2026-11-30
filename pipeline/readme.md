@@ -100,8 +100,9 @@ uv pip install --python .venv/bin/python kfp pip
 
 클러스터에서 돌리려면 __main__ 부분만 수정한다. 
 ```
+# IR YAML을 만들어 UI에 업로드
 from kfp import compiler
-compiler.Compiler().compile(artifact_demo, package_path="artifact_demo.yaml")  # IR YAML을 만들어 UI에 업로드
+compiler.Compiler().compile(artifact_demo, package_path="artifact_demo.yaml")  
 
 # 또는 SDK로 바로 제출
 import kfp
