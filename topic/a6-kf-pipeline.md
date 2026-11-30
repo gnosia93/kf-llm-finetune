@@ -1,5 +1,21 @@
 ## Kubeflow Pipelines 핵심 아키텍처: 정의(Class)에서 실행(Instance)까지 ##
 
+
+
+왼쪽은 코드로 작성하는 정의이고, 오른쪽은 그 정의를 실제로 돌린 실행 기록이다. KFP 문서는 Step과 Component의 관계를 Run과 Pipeline의 관계처럼 "인스턴스화"라고 설명한다.(Step).
+
+* Pipeline / Pipeline Version: 컴포넌트를 어떤 순서와 조건으로 실행할지 정한 DAG 로, Python으로 작성해서 IR YAML로 컴파일한 뒤 업로드한다. 고친 버전은 같은 파이프라인의 새 버전으로 올릴 수 있다.
+* Component: 함수처럼 코드, 베이스 이미지, 입출력 정의를 묶은 한 단계이다.
+* Experiment: run을 담는 폴더로, 특정 파이프라인에 묶여 있지 않아서, 여러 파이프라인의 run을 한 experiment에 넣을 수 있다. 멀티유저 환경에서는 experiment가 namespace(Kubeflow Profile)에 속하고, run은 자기가 속한 experiment의 namespace를 따라간다(Multi-user Isolation).
+* Run: Pipeline Version 하나를 특정 파라미터로 한 번 실행한 것으로, 실행 기록은 나중에 바뀌지 않는다.
+* Recurring Run: run을 만들어 내는 스케줄로서, Periodic(예: 2시간마다)이나 Cron 트리거가 올 때마다 같은 설정으로 새 run을 트리거 한다.
+* Step: run 안에서 컴포넌트가 실제로 한 번 실행된 것으로, step마다 별도 k8s Pod에서 동작한다. 루프 안에 있는 컴포넌트는 여러 번 실행될 수 있고, 조건문 때문에 실행되지 않을 수도 있다. (분기처리)
+* Output Artifact : step이 만든 데이터셋, 모델, 지표 파일은 Pipeline Root(S3, GCS 같은 오브젝트 스토리지)에 저장되는데, 이를 아티팩트라고 한다. 
+* ML Metadata: 실행 상태와 lineage는 ML Metadata에 기록된다. 메타 데이가 무엇인가 ? 
+
+
+
+
 ## Kubeflow Pipelines (KFP) 핵심 구성 요소 ##
 
 KFP는 파이썬 코드를 즉시 실행하지 않고, 쿠버네티스에서 실행될 **워크플로우 명세서(YAML/IR)**로 컴파일하기 위해 아래의 핵심 객체들을 사용한다.
