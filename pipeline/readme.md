@@ -137,8 +137,8 @@ client.create_run_from_pipeline_func(artifact_demo, arguments={"n_rows": 100}, e
 
 
 ## IR YAML ##
-IR YAML은 Python으로 작성한 파이프라인을 KFP SDK로 컴파일해서 만든 파일이다. KFP UI에 업로드하거나 kfp.Client로 제출하는 게 바로 이 파일이고, 앞의 개념도에 나온 Pipeline Version이 이 파일 한 벌이다.
-
+IR 은 Intermediate Representation(중간 표현)의 약자이다. KFP에서는 Python 코드가 IR YAML로 컴파일되고, KFP 백엔드가 이 IR YAML을 다시 Argo Workflow YAML로 바꿔서 실행한다. 최종 실행 형식이 되기 전 중간 단계라서 IR이라고 불린다.  
+IR YAML은 Python으로 작성한 파이프라인을 KFP SDK로 컴파일해서 만든 파일로서, KFP UI에 업로드하거나 kfp.Client로 제출하는 게 바로 이 파일이고, 앞의 개념도에 나온 Pipeline Version이 이 파일 한 벌이다.
 ```
 from kfp import compiler
 import demo
