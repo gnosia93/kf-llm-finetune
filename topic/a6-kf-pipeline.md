@@ -12,8 +12,19 @@
 * Step: run 안에서 컴포넌트가 실제로 한 번 실행된 것으로, step마다 별도 k8s Pod에서 동작한다. 루프 안에 있는 컴포넌트는 여러 번 실행될 수 있고, 조건문 때문에 실행되지 않을 수도 있다. (분기처리)
 * Output Artifact: step이 출력으로 선언한 결과물(데이터셋, 모델, 지표 등)이다. 파일 내용은 기본적으로 Pipeline Root(S3, GCS 등)에 저장되고, 이름, URI, 타입, 메타데이터는 ML Metadata에 기록된다.
 
-
-
+```
+@component
+def train(data: Input[Dataset], model: Output[Model], metrics: Output[Metrics]) -> int:
+    ...
+    torch.save(net.state_dict(), model.path)  # 파일: KFP가 model.uri(Pipeline Root)로 업로드
+    model.metadata["framework"] = "torch"     # 메타데이터: ML Metadata에 기록
+    metrics.log_metric("accuracy", 0.92)      # 지표: metrics 아티팩트의 메타데이터
+    return n_samples                          # 작은 값: parameter(아티팩트 아님)
+```
+> [!TIP]
+> * 아티팩트는 파일과 메타데이터를 묶은 것으로, 파일 내용은 Pipeline Root(.uri 위치)에 저장되고 이름, URI, 타입(system.Model 등), key-value 메타데이터는 ML Metadata에 따로 기록된다.
+> * step이 만든 파일이 모두 아티팩트가 되지는 않는데, 컴포넌트 시그니처에 Output[Dataset]이나 Output[Model]처럼 선언한 출력만 KFP가 업로드하고 추적하고, 컴포넌트 코드가 S3에 직접 올린 파일은 KFP가 아티팩트로 관리되지 않는다. 숫자나 문자열 같은 작은 반환값은 아티팩트가 아니라 파라미터이다.
+> * 지표 즉, Output[Metrics]의 경우 log_metric()을 호출하면 값이 아티팩트의 메타데이터에 들어간다. 
 
 ## Kubeflow Pipelines (KFP) 핵심 구성 요소 ##
 
