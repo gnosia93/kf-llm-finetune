@@ -1,5 +1,21 @@
 ## 로컬 모드 실행 ##
 
+```
+local_outputs/                                  ← pipeline root
+└── artifact-demo-2026-11-30-15-24-10-286809/   ← run
+    ├── make-dataset/                           ← step
+    │   ├── dataset               (CSV, 1000 B)
+    │   └── executor_output.json
+    └── train/                                  ← step
+        ├── model                 (JSON, 51 B)
+        ├── report                (Markdown, 53 B)
+        └── executor_output.json
+```
+
+
+
+
+
 * make_dataset, train, artifact_demo는 일반 KFP 코드라서 클러스터에서도 동작한다.
 * local.init(...)을 호출한 뒤 artifact_demo()를 일반 함수처럼 부르면, KFP 백엔드 없이 내 PC에서 실행된다.
 
