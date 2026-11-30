@@ -89,6 +89,8 @@ if __name__ == "__main__":
 ```
 
 #### `코드설명` ####
+![](https://github.com/gnosia93/kf-llm-finetune/blob/main/images/artifact-demo.jpg)
+
 * ds는 "make-dataset" step을 가리키는 PipelineTask 이다. @dsl.pipeline 함수 안에서 컴포넌트를 호출하면 컴포넌트가 실제로 실행되지 않고, 대신 DAG에 step을 하나 추가하고, 그 step을 나타내는 객체를 돌려준다.
 
 `[실제 타입들]`
