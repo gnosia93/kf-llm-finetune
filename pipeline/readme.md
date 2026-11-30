@@ -88,6 +88,9 @@ if __name__ == "__main__":
     print("metadata:", m.metadata)
 ```
 
+### 3. 코드 설명 ###
+
+
 ![](https://github.com/gnosia93/kf-llm-finetune/blob/main/images/artifact-demo.jpg)
 
 * ds는 "make-dataset" step을 가리키는 PipelineTask 이다. @dsl.pipeline 함수 안에서 컴포넌트를 호출하면 컴포넌트가 실제로 실행되지 않고, 대신 DAG에 step을 하나 추가하고, 그 step을 나타내는 객체를 돌려준다.
@@ -118,7 +121,7 @@ tr.outputs.keys()      → ['model', 'metrics', 'report', 'Output']
 
 
 
-### 3. 로컬에서 실행 ###
+### 4. 로컬에서 실행 ###
 아래 명령어로 로컬 모드에서 파이프라인을 실행한다.
 ```
 cd kfp-artifact-demo 
@@ -127,7 +130,7 @@ uv pip install --python .venv/bin/python kfp pip
 .venv/bin/python demo.py
 ```
 
-### 4. 클러스터에서 실행 ### 
+### 5. 클러스터에서 실행 ### 
 
 * make_dataset, train, artifact_demo는 일반 KFP 코드라서 클러스터에서도 동작한다.
 * local.init(...)을 호출한 뒤 artifact_demo()를 일반 함수처럼 부르면, KFP 백엔드 없이 내 PC에서 실행된다.
