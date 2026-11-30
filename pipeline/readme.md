@@ -1,8 +1,24 @@
 ## 로컬 모드 실행 ##
 
+### 1. 디렉토리 구조 ###
+```
+kfp-artifact-demo/
+└── .venv/                     
+└── demo.py
+└── local_outputs/                                  ← pipeline root
+    └── artifact-demo-2026-11-30-15-24-10-286809/   ← run
+        ├── make-dataset/                           ← step
+        │   ├── dataset               (CSV, 1000 B)
+        │   └── executor_output.json
+        └── train/                                  ← step
+            ├── model                 (JSON, 51 B)
+            ├── report                (Markdown, 53 B)
+            └── executor_output.json
+└── run.log                    
+└── setup.log
+```
 
-
-### pipeline - demo.py ###
+### 2. pipeline - demo.py ###
 ```
 from kfp import dsl, local
 from kfp.dsl import Dataset, Input, Markdown, Metrics, Model, Output
@@ -66,37 +82,18 @@ if __name__ == "__main__":
     print("metadata:", m.metadata)
 ```
 
+아래 명령어로 로컬 모드에서 파이프라인을 실행한다.
 ```
 cd kfp-artifact-demo 
-uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python kfp pip
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python kfp pip
 .venv/bin/python demo.py
 ```
 
 
 
-* 디렉토리 구조
-```
-kfp-artifact-demo/
-└── .venv/.         kfp 2.18.2를 설치한 임시 가상환경
-└── demo.py
-└── local_outputs/  실행 결과(아티팩트 파일과 executor_output.json)
-└── run.log: 실행 로그
-└── setup.log
 
-local_outputs/                                  ← pipeline root
-└── artifact-demo-2026-11-30-15-24-10-286809/   ← run
-    ├── make-dataset/                           ← step
-    │   ├── dataset               (CSV, 1000 B)
-    │   └── executor_output.json
-    └── train/                                  ← step
-        ├── model                 (JSON, 51 B)
-        ├── report                (Markdown, 53 B)
-        └── executor_output.json
-```
-
-
-
-
+### 클러스터에서 실행 ### 
 
 * make_dataset, train, artifact_demo는 일반 KFP 코드라서 클러스터에서도 동작한다.
 * local.init(...)을 호출한 뒤 artifact_demo()를 일반 함수처럼 부르면, KFP 백엔드 없이 내 PC에서 실행된다.
