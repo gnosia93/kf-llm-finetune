@@ -4,6 +4,8 @@
 
 ---
 
+#### [데이터 전처리 (Data Preparation)]() ####
+
 #### [모델 학습 (Model Training)](https://github.com/gnosia93/kf-llm-finetune/blob/main/pipeline/tracking/desc/experiment_tracking_items_guide.md) ####
 준비된 학습 데이터를 알고리즘(XGBoost, PyTorch 등)에 주입해 가중치와 패턴을 학습시킵니다. 실험 추적 도구(MLflow, Kubeflow Metadata 등)를 통해 코드 버전, 데이터 버전, 학습 파라미터를 함께 기록합니다.
 
