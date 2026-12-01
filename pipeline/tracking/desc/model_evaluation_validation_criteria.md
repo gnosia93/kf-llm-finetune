@@ -1,10 +1,8 @@
-# 모델 평가 및 검증 (Model Evaluation & Validation) 기준 가이드
+## 모델 평가 및 검증 (Model Evaluation & Validation) ##
 
 실무 머신러닝 파이프라인의 **모델 평가 및 검증(Performance / Quality Gate)** 단계에서는 수학적 예측 정확도뿐만 아니라 비즈니스 효과, 운영 안정성, 데이터 편향성까지 **총 4가지 영역의 기준**을 종합적으로 검사합니다.
 
----
-
-## 1. 문제 유형별 예측 성능 지표 (Predictive Metrics)
+### 1. 문제 유형별 예측 성능 지표 (Predictive Metrics) ###
 
 `Test` 데이터셋을 기준으로 모델의 예측력을 채점하는 가장 기본적인 지표입니다.
 
@@ -15,18 +13,16 @@
 | **추천 / 랭킹 (Ranking)** | • **NDCG@K** (정규화 할인 누적 이득)<br>• **MAP@K** (평균 정밀도)<br>• **Hit Rate / Recall@K** | • 정답 아이템을 얼마나 **상위(Top-K)**에 노출시켰는지가 핵심 |
 | **생성형 AI / LLM / NLP** | • **BLEU / ROUGE** (텍스트 유사도)<br>• **BERTScore** (의미적 유사도)<br>• **LLM-as-a-Judge** (심판 모델 채점)<br>• **Hallucination Rate** (환각 발생률) | • 단순 단어 일치보다 문맥적 정확성과 사실 근거(Faithfulness) 검증이 필수 |
 
----
 
-## 2. 상대 비교 기준 (Relative Comparison Gates)
+### 2. 상대 비교 기준 (Relative Comparison Gates) ###
 
 절대 점수 외에 **"기존 모델이나 단순 규칙보다 진짜 나은가?"**를 판별하는 실무 필수 관문입니다.
 
 * **챔피언 vs 챌린저 비교 (Champion vs. Challenger):** 현재 프로덕션에서 서비스 중인 기존 모델(Champion)과 새로 만든 모델(Challenger)을 동일한 `Test` 데이터로 평가해, **기존 모델 대비 최소 +X% 이상 성능이 향상**되었을 때만 배포를 승인합니다.
 * **베이스라인 대비 우위 (Dummy / Heuristic Baseline):** 복잡한 ML 모델이 단순 규칙(예: *"어제와 똑같다고 예측"*, *"무조건 다수 클래스로 예측"*)보다 확실히 높은 점수를 내는지 확인합니다.
 
----
 
-## 3. 슬라이스 및 공정성 검증 (Slicing & Fairness Criteria)
+### 3. 슬라이스 및 공정성 검증 (Slicing & Fairness Criteria) ###
 
 전체 평균 점수는 높지만 특정 핵심 그룹에서 성능이 급락하는 치명적 결함을 걸러냅니다.
 
@@ -34,9 +30,8 @@
 * **편향성 및 공정성 (Bias & Fairness):** 성별, 인종, 연령 등 민감한 속성에 따라 예측 결과나 오탐률이 불공정하게 치우치지 않는지(Demographic Parity 등) 확인합니다.
 * **강건성 및 엣지 케이스 (Robustness / Edge Cases):** 결측치가 많거나 극단적인 입력값(Out-of-Distribution)이 들어왔을 때 모델이 에러를 발생시키거나 비정상적인 극단값을 출력하지 않는지 테스트합니다.
 
----
 
-## 4. 운영 및 시스템 성능 기준 (Operational / Non-Functional Metrics)
+### 4. 운영 및 시스템 성능 기준 (Operational / Non-Functional Metrics) ####
 
 예측 정확도가 높더라도 실제 서버 환경에서 느리거나 자원을 과도하게 소모하면 배포를 차단합니다.
 
@@ -44,7 +39,6 @@
 * **처리량 (Throughput / QPS):** 초당 처리 가능한 요청 건수가 트래픽 피크 타임을 버틸 수 있는지 확인합니다.
 * **모델 크기 및 메모리 점유율 (Model Size & Footprint):** 모델 파일 용량과 추론 시 RAM/GPU VRAM 사용량이 배포 컨테이너 스펙을 초과하지 않는지 검사합니다.
 
----
 
 ## 💡 실무 파이프라인 Gate 설계 예시
 
