@@ -17,7 +17,7 @@
 검증을 통과한 모델을 모델 레지스트리(Model Registry)에 등록하고 'Production' 상태로 승격시킵니다. 실시간 API 서빙(KServe, Triton, FastAPI) 형태로 띄우거나, 주기적으로 대량 예측을 수행하는 배치(Batch) 추론 파이프라인에 연결합니다.
 
 #### 모니터링 및 지속적 재학습 (Monitoring & Continuous Training) ####
-배포 후 응답 지연시간(Latency), 에러율과 함께 입력 데이터 변화(Data Drift) 및 예측 정확도 하락(Concept Drift)을 실시간 감시합니다. 성능이 일정 수준 이하로 떨어지거나 새로운 데이터가 쌓이면 `1.Data Prep` 단계부터 파이프라인을 자동으로 다시 실행(CT: Continuous Training)합니다.
+배포 후 응답 지연시간(Latency), 에러율과 함께 입력 데이터 변화(Data Drift) 및 예측 정확도 하락(Concept Drift)을 실시간 감시합니다. 성능이 일정 수준 이하로 떨어지거나 새로운 데이터가 쌓이면 `1.Data Preparation` 단계부터 파이프라인을 자동으로 다시 실행(CT: Continuous Training)합니다.
 
 
 ## 단계별 W&B vs MLflow 역할 비교 ###
