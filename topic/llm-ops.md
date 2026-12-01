@@ -1,5 +1,6 @@
-## RAG 할루시네이션 ##
+## RAG 할루시네이션 체크 ##
 
+![](https://github.com/gnosia93/kf-llm-finetune/blob/main/images/nli-debert-cross-encoder.jpg)
 
 ---
 
