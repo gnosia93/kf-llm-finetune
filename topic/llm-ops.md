@@ -1,3 +1,5 @@
+![](https://github.com/gnosia93/kf-llm-finetune/blob/main/images/coreweave-llm-ops.jpg)
+
 1. LLM Observability (옵저버빌리티 / 트레이싱)
    
 	• 무엇인가: 콜 그래프, 툴 콜, 토큰/비용, 지연 시간을 추적해 블랙박스를 들여다보는 영역
