@@ -110,7 +110,7 @@ with wandb.init(
 
     print("W&B Data Prep 계보 및 아티팩트 로깅 완료")
 ```
-> [! WARNING]
+> [!WARNING]
 > 각종 artifact (데이터) 는 WB 클라우드로 올리것이 아니라 로컬 S3 등에 기록하고, 그 메타 정보만 올리게 코드를 수정해야 한다. 
 
 
