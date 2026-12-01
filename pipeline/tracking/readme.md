@@ -7,8 +7,8 @@
 #### 모델 학습 (Model Training) ####
 준비된 학습 데이터를 알고리즘(XGBoost, PyTorch 등)에 주입해 가중치와 패턴을 학습시킵니다. 실험 추적 도구(MLflow, Kubeflow Metadata 등)를 통해 코드 버전, 데이터 버전, 학습 파라미터를 함께 기록합니다.
 
-하이퍼파라미터 튜닝 (Hyperparameter Tuning / HPO)
-• 학습률(Learning Rate), 트리 깊이 등 모델 외부 설정값을 변경하며 최적의 조합을 찾습니다. • 그리드 탐색, 랜덤 탐색, 또는 베이지안 최적화 기법을 사용해 여러 후보 모델을 병렬로 학습시키고 검증 데이터로 비교합니다.
+### 하이퍼파라미터 튜닝 (Hyperparameter Tuning / HPO) ####
+학습률(Learning Rate), 트리 깊이 등 모델 외부 설정값을 변경하며 최적의 조합을 찾습니다. 그리드 탐색, 랜덤 탐색, 또는 베이지안 최적화 기법을 사용해 여러 후보 모델을 병렬로 학습시키고 검증 데이터로 비교합니다.
 
 모델 평가 및 검증 (Model Evaluation & Validation)
 • 학습에 전혀 쓰이지 않은 테스트(Test) 데이터로 최종 성능을 측정합니다(Accuracy, F1-score, RMSE 등). • 챔피언 vs 챌린저 비교: 새로 만든 모델(Challenger)이 현재 프로덕션에서 서비스 중인 기존 모델(Champion)보다 성능이 좋고 비즈니스 기준치를 넘는지 검증합니다.
