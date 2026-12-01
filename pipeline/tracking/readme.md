@@ -5,6 +5,7 @@
 ---
 
 #### [데이터 전처리 (Data Preparation)](https://github.com/gnosia93/kf-llm-finetune/blob/main/pipeline/tracking/desc/data_preparation_tracking_guide.md) ####
+수집된 원시 데이터의 결측치·이상치를 정제하고 학습에 적합한 피처(Feature)로 변환한 뒤, 과적합과 데이터 누수를 방지하기 위해 학습(Train)·검증(Validation)·테스트(Test) 세트로 분할합니다. 실험 추적 도구(W&B Artifacts, MLflow 등)를 통해 원본 데이터 출처, 데이터 해시값, 분할 비율 및 전처리기 아티팩트(scaler.pkl 등)를 함께 기록하여 데이터 계보와 재현성을 확보합니다.
 
 #### [모델 학습 (Model Training)](https://github.com/gnosia93/kf-llm-finetune/blob/main/pipeline/tracking/desc/experiment_tracking_items_guide.md) ####
 준비된 학습 데이터를 알고리즘(XGBoost, PyTorch 등)에 주입해 가중치와 패턴을 학습시킵니다. 실험 추적 도구(MLflow, Kubeflow Metadata 등)를 통해 코드 버전, 데이터 버전, 학습 파라미터를 함께 기록합니다.
