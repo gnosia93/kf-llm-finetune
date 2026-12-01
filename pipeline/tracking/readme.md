@@ -10,7 +10,7 @@
 #### 하이퍼파라미터 튜닝 (Hyperparameter Tuning / HPO) ####
 학습률(Learning Rate), 트리 깊이 등 모델 외부 설정값을 변경하며 최적의 조합을 찾습니다. 그리드 탐색, 랜덤 탐색, 또는 베이지안 최적화 기법을 사용해 여러 후보 모델을 병렬로 학습시키고 검증 데이터로 비교합니다.
 
-#### 모델 평가 및 검증 (Model Evaluation & Validation) ####
+#### [모델 평가 및 검증 (Model Evaluation & Validation)](https://github.com/gnosia93/kf-llm-finetune/blob/main/pipeline/tracking/desc/model_evaluation_validation_criteria.md) ####
 학습에 전혀 쓰이지 않은 테스트(Test) 데이터로 최종 성능을 측정합니다(Accuracy, F1-score, RMSE 등). 새로 만든 모델(Challenger)이 현재 프로덕션에서 서비스 중인 기존 모델(Champion)보다 성능이 좋고 비즈니스 기준치를 넘는지 검증합니다.
 
 #### 모델 패키징 및 배포 (Model Packaging & Deployment) ####
