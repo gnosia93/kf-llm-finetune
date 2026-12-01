@@ -49,3 +49,64 @@
 
 > [!TIP]
 > **핵심 요약:** 배포 단계에서 MLflow와 W&B는 운영 서버가 복잡한 파일 경로 대신 **`@production`이라는 별칭 하나만 보고 최신 검증 모델을 안전하게 가져가고, 장애 시 즉시 롤백할 수 있게 해주는 중앙 배포 관문** 역할을 합니다.
+
+## 코드 샘플 ##
+```
+import joblib
+import wandb
+
+WANDB_PROJECT = "iris-production-mlops"
+REGISTRY_MODEL_NAME = "iris-classifier-prod"
+
+with wandb.init(
+    project=WANDB_PROJECT,
+    job_type="production-deploy",
+    name="deploy_to_production_v1",
+) as run:
+    # ---------------------------------------------------------
+    # 1. 이전 단계에서 검증된 후보 모델과 전처리기 계보 연결
+    # ---------------------------------------------------------
+    # 실제 데이터 본체는 S3에 두고, 가벼운 모델과 스케일러 파일만 가져옴
+    model_art = run.use_artifact("iris-candidate-model:latest")
+    scaler_art = run.use_artifact("iris-standard-scaler:latest")
+
+    model_dir = model_art.download()
+    scaler_dir = scaler_art.download()
+
+    model = joblib.load(f"{model_dir}/model.pkl")
+    scaler = joblib.load(f"{scaler_dir}/scaler.pkl")
+
+    # ---------------------------------------------------------
+    # 2. 추론 불일치 방지를 위해 [모델 + 전처리기]를 하나의 번들로 패키징
+    # ---------------------------------------------------------
+    production_bundle = {
+        "model": model,
+        "scaler": scaler,
+        "feature_names": [
+            "sepal_length",
+            "sepal_width",
+            "petal_length",
+            "petal_width",
+        ],
+    }
+    joblib.dump(production_bundle, "production_bundle.pkl")
+
+    # ---------------------------------------------------------
+    # 3. W&B Model Registry 등록 및 '@production' 별칭 승격
+    # ---------------------------------------------------------
+    prod_artifact = wandb.Artifact(
+        name=REGISTRY_MODEL_NAME,
+        type="model",
+        description="Performance Gate를 통과한 프로덕션 서빙용 번들",
+        metadata={"test_accuracy": 0.9667, "framework": "scikit-learn"},
+    )
+    prod_artifact.add_file("production_bundle.pkl")
+
+    # aliases=["production"]을 지정하면 기존 프로덕션 모델에서 새 버전으로 별칭이 자동 이동함
+    # (이 순간 W&B Webhook을 연결해 두면 서빙 서버 재배포가 자동 트리거됨)
+    run.log_artifact(prod_artifact, aliases=["latest", "production"])
+
+    print(
+        f"🚀 등록 완료: {WANDB_PROJECT}/{REGISTRY_MODEL_NAME}:production"
+    )
+```
