@@ -1,3 +1,4 @@
+## ML Pipeline ##
 
 ![](https://github.com/gnosia93/kf-llm-finetune/blob/main/images/ml-pipeline-2.jpg)
 
@@ -5,7 +6,7 @@
 * **MLflow :** 오픈소스로 사내 인프라(K8s/S3)에 직접 구축해 비용을 절감하고, **Optuna(튜닝) + MLflow(기록/레지스트리)** 조합으로 표준화된 모델 패키징 및 배포 파이프라인을 구축하고 싶을 때 적합.
 
 
-### 단계별 W&B vs MLflow 역할 및 수집 데이터 비교표 ###
+## 단계별 W&B vs MLflow 역할 비교 ###
 
 
 | 파이프라인 단계 | 공통 핵심 역할 | W&B (Weights & Biases) 동작 및 수집 항목 | MLflow 동작 및 수집 항목 | 도구 간 결정적 차이점 |
