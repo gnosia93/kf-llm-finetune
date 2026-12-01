@@ -33,7 +33,8 @@ This workshop does not treat model training and MLOps as separate disciplines. I
 
 * [C8. Kubeflow Pipelines Concepts](https://github.com/gnosia93/llm-pipeline/blob/main/topic/a6-kf-pipeline.md)
    - [로컬 파이프라인 실행 예제](https://github.com/gnosia93/kf-llm-finetune/tree/main/pipeline)
-
+   - [실험 추적 및 모델 등록(Experiment Tracking & Model Registry)](https://github.com/gnosia93/kf-llm-finetune/tree/main/pipeline/tracking)
+      
 ### Appendix ###
 * [KF 실무 아키텍처 심화 Q&A](https://github.com/gnosia93/kf-llm-finetune/blob/main/topic/kf-deepdive.md)
 * [KF Subprojects](https://github.com/gnosia93/kf-llm-finetune/blob/main/topic/a8-kf-sub-projects.md)
