@@ -1,17 +1,14 @@
-# 실험 추적 도구(MLflow / W&B) 기록 항목 가이드
+## 실험 추적 도구(MLflow / W&B) 기록 항목 가이드 ##
 
 모델 학습(Model Training) 단계에서 **MLflow**나 **W&B(Weights & Biases)** 같은 실험 추적 도구(Experiment Tracker)에 기록하는 정보는 **재현성(Reproducibility), 성능 평가(Evaluation), 시스템/비용 관리(System)**를 위해 크게 **5가지 핵심 영역**으로 나뉩니다.
 
----
-
-## 1. 하이퍼파라미터 및 설정값 (Parameters & Config)
+### 1. 하이퍼파라미터 및 설정값 (Parameters & Config) ###
 모델을 100% 동일하게 다시 학습시키기 위해 필요한 모든 입력 설정값입니다.
 
 * **모델 하이퍼파라미터:** `learning_rate`, `batch_size`, `epochs`, `max_depth`, `n_estimators`, `dropout_rate` 등
 * **학습 환경 설정:** 옵티마이저 종류(`AdamW`), 손실 함수(`CrossEntropy`), 랜덤 시드(`random_seed=42`), 학습률 스케줄러 설정
-* **전처리 기준:** 결측치 대체 방식, 피처 선택 목록, 스케일러 종류
+* **전처리 기준:** 결측치 대체 방식(Missing value imputation strategy), 피처 선택 목록, 스케일러 종류
 
----
 
 ## 2. 학습 및 평가 지표 (Metrics)
 모델의 학습 진행 상황과 최종 성적을 숫자로 기록한 데이터입니다.
