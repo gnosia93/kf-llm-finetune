@@ -110,3 +110,56 @@ with wandb.init(
 
     print("W&B Data Prep 계보 및 아티팩트 로깅 완료")
 ```
+> [! WARNING]
+> 각종 artifact (데이터) 는 WB 클라우드로 올리것이 아니라 로컬 S3 등에 기록하고, 그 메타 정보만 올리게 코드를 수정해야 한다. 
+
+
+## W&B `wandb.init()` 주요 파라미터 역할 및 실무 작명 가이드 ##
+
+W&B(Weights & Biases)에서 실험(Run)을 초기화할 때 사용하는 `project`, `job_type`, `name` 파라미터는 개발자가 자유롭게 정의할 수 있으며, 체계적인 작명 규칙을 적용하면 대규모 파이프라인의 실험 추적과 계보(Lineage) 관리가 훨씬 수월해집니다.
+
+### 1. 각 파라미터의 역할과 실무 작명 팁 ###
+
+| 파라미터 | 역할 (W&B UI에서의 용도) | 필수 여부 | 실무 추천 작명 규칙 |
+| :--- | :--- | :---: | :--- |
+| **`project`** | 실험들이 모이는 **최상위 폴더(프로젝트 방)** | 필수 | 서비스나 모델 단위 이름<br>*(예: `fraud-detection-mlops`, `iris-classifier`)* |
+| **`job_type`** | 파이프라인 내 **작업의 성격(역할) 분류 태그**<br>*(대시보드에서 그룹화/필터링 및 계보 그래프 단계 구분에 쓰임)* | 선택 | 파이프라인 단계명으로 통일<br>*(예: `data-prep`, `baseline-train`, `hpo-trial`, `evaluation`, `deploy`)* |
+| **`name`** | 개별 실행(Run)을 구분하는 **사람이 읽기 좋은 별명**<br>*(안 적으면 W&B가 `crimson-planet-12` 같은 랜덤 이름을 자동 생성함)* | 선택 | `[단계]_[날짜/버전]_[핵심특징]`<br>*(예: `prep_20261201`, `xgb_lr0.01_depth6`)* |
+
+
+### 2. 실무 파이프라인 단계별 적용 예시 ###
+ 
+`name`은 사람이 직관적으로 식별하기 위한 용도이며, **`job_type`은 대시보드에서 단계별 필터링 및 그룹화 기준으로 활용**되므로 파이프라인 각 단계마다 일관되게 지정하는 것이 좋습니다.
+
+```python
+import wandb
+
+# 1. 데이터 준비 단계 (Data Preparation)
+wandb.init(
+    project="fraud-detection-mlops",
+    job_type="data-prep",
+    name="prep_20261201_v1"
+)
+
+# 2. 기본 모델 학습 단계 (Baseline Training)
+wandb.init(
+    project="fraud-detection-mlops",
+    job_type="baseline-train",
+    name="baseline_xgb_20261201"
+)
+
+# 3. 하이퍼파라미터 튜닝 단계 (Automated HPO Loop)
+wandb.init(
+    project="fraud-detection-mlops",
+    job_type="hpo-trial",
+    name="trial_01_lr0.01_depth6"
+)
+
+# 4. 최종 평가 및 배포 단계 (Evaluation & Deployment)
+wandb.init(
+    project="fraud-detection-mlops",
+    job_type="deploy",
+    name="deploy_prod_v1.2"
+)
+```
+
