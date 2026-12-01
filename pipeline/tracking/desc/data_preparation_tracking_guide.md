@@ -22,3 +22,91 @@
    * 프로덕션 배포 시 학습된 모델 파일 단독이 아니라, 이 단계에서 버전 관리된 전처리기 아티팩트(`scaler.pkl`, `encoder.pkl`)를 정확히 짝지어 함께 패키징할 수 있습니다.
 3. **완벽한 재현성 (Reproducibility):**
    * 데이터 해시값과 분할 시드(`random_seed`)를 함께 남겨두면, 과거 특정 시점의 학습 데이터를 100% 동일하게 복원할 수 있습니다.
+
+## WB 샘플 ##
+```
+import joblib
+import pandas as pd
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+import wandb
+
+# 2. 정제 및 분할 설정 (Config) 정의
+prep_config = {
+    "source_path": "s3://my-ml-bucket/raw/iris_20261201.parquet",
+    "imputation_strategy": "drop_na",
+    "scaler_type": "StandardScaler",
+    "split_ratio": "60:20:20",
+    "random_seed": 42,
+}
+
+with wandb.init(
+    project="iris-data-prep-tracking",
+    job_type="data-preparation",
+    name="data_preparation_v1",
+    config=prep_config,
+) as run:
+    # 데이터 로드 및 정제/분할
+    iris = load_iris()
+    raw_df = pd.DataFrame(data=iris.data, columns=iris.feature_names)
+    raw_df["target"] = iris.target
+
+    clean_df = raw_df.dropna()
+    train_val, test_df = train_test_split(
+        clean_df, test_size=0.2, random_state=42
+    )
+    train_df, val_df = train_test_split(
+        train_val, test_size=0.25, random_state=42
+    )
+
+    # 스케일링 수행
+    feature_cols = iris.feature_names
+    scaler = StandardScaler()
+    train_df[feature_cols] = scaler.fit_transform(train_df[feature_cols])
+    val_df[feature_cols] = scaler.transform(val_df[feature_cols])
+    test_df[feature_cols] = scaler.transform(test_df[feature_cols])
+
+    # 로컬 임시 저장
+    train_df.to_parquet("train.parquet", index=False)
+    val_df.to_parquet("val.parquet", index=False)
+    test_df.to_parquet("test.parquet", index=False)
+    joblib.dump(scaler, "scaler.pkl")
+
+    # ---------------------------------------------------------
+    # 1 & 3. 데이터 출처, 지문(자동 MD5 해시), 통계 요약 로깅
+    # ---------------------------------------------------------
+    dataset_artifact = wandb.Artifact(
+        name="iris-processed-dataset",
+        type="dataset",
+        description="정제 및 분할 완료된 학습/검증/테스트 데이터셋",
+        metadata={
+            "source_uri": prep_config["source_path"],
+            "raw_rows": len(raw_df),
+            "train_rows": len(train_df),
+            "val_rows": len(val_df),
+            "test_rows": len(test_df),
+        },
+    )
+    # add_file 시 W&B가 각 파일의 MD5 해시를 자동 계산해 버전 관리
+    dataset_artifact.add_file("train.parquet")
+    dataset_artifact.add_file("val.parquet")
+    dataset_artifact.add_file("test.parquet")
+    run.log_artifact(dataset_artifact)
+
+    # 대시보드에서 피처 분포를 바로 눈으로 볼 수 있도록 요약 테이블 기록
+    run.log({"data_summary_stats": wandb.Table(dataframe=train_df.describe().reset_index())})
+
+    # ---------------------------------------------------------
+    # 4. 전처리기 아티팩트 업로드
+    # ---------------------------------------------------------
+    scaler_artifact = wandb.Artifact(
+        name="iris-standard-scaler",
+        type="preprocessor",
+        metadata={"scaler_type": "StandardScaler"},
+    )
+    scaler_artifact.add_file("scaler.pkl")
+    run.log_artifact(scaler_artifact)
+
+    print("W&B Data Prep 계보 및 아티팩트 로깅 완료")
+```
