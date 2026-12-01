@@ -46,7 +46,7 @@
 
 The core metrics for evaluating classification models are calculated based on the Confusion Matrix, and the selection criteria depend heavily on the degree of class imbalance and the business cost of errors (False Positives vs. False Negatives).
 
-### 1. 혼동 행렬 (Confusion Matrix) ####
+### 혼동 행렬 (Confusion Matrix) ####
 
 모델의 예측과 실제 정답을 비교한 4가지 경우의 수입니다.
 
@@ -56,7 +56,7 @@ The core metrics for evaluating classification models are calculated based on th
 * **FN (False Negative / 2종 오류):** 실제 정답인데 오답이라고 **놓침(미탐)** *(예: 스팸 메일을 놓치고 받은편지함으로 보냄)*
 
 
-### 2. Accuracy (정확도) ###
+### 1. Accuracy (정확도) ###
 
 > **"전체 문제 중 모델이 정답을 맞춘 비율"**
 
