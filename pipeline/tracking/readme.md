@@ -2,8 +2,6 @@
 
 ![](https://github.com/gnosia93/kf-llm-finetune/blob/main/images/ml-pipeline-2.jpg)
 
-* **W&B :** 데이터 계보 그래프, GPU 시스템 모니터링, 그리고 **별도 Optuna 세팅 없이 자체 내장된 HPO(`W&B Sweeps`)**까지 올인원 SaaS로 편하게 구축하고 싶을 때 적합
-* **MLflow :** 오픈소스로 사내 인프라(K8s/S3)에 직접 구축해 비용을 절감하고, **Optuna(튜닝) + MLflow(기록/레지스트리)** 조합으로 표준화된 모델 패키징 및 배포 파이프라인을 구축하고 싶을 때 적합.
 
 
 ## ##
@@ -37,6 +35,8 @@
 | **5. Production Deployment**<br>*(프로덕션 적용)* | **모델 레지스트리**<br>& 배포 승격 | • **W&B Model Registry**에 1등 모델 + `scaler.pkl` 번들 등록<br>• 모델 별칭(Alias)을 `@staging` ➔ `@production`으로 승격<br>• **Webhook 트리거**를 발동해 외부 서빙 서버(KServe, GitHub Actions 등)에 자동 배포 신호 전송 | • **MLflow Model Registry**에 모델 등록 (`models:/my-model@production`)<br>• 별칭(Alias) 부여 및 모델 시그니처(입출력 스키마) 검증<br>• 서빙 컨테이너가 레지스트리에서 `@production` 모델을 직접 Pull 하거나 `mlflow models serve`로 배포 | **MLflow**는 표준화된 모델 패키징 포맷(`MLmodel`)과 자체 서빙/클라우드 배포 플러그인 생태계가 매우 탄탄함 |
 
 
+* **W&B :** 데이터 계보 그래프, GPU 시스템 모니터링, 그리고 **별도 Optuna 세팅 없이 자체 내장된 HPO(`W&B Sweeps`)**까지 올인원 SaaS로 편하게 구축하고 싶을 때 적합
+* **MLflow :** 오픈소스로 사내 인프라(K8s/S3)에 직접 구축해 비용을 절감하고, **Optuna(튜닝) + MLflow(기록/레지스트리)** 조합으로 표준화된 모델 패키징 및 배포 파이프라인을 구축하고 싶을 때 적합.
 
 
 
