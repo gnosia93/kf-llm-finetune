@@ -42,6 +42,8 @@
 
 ### W&B Run ID 구분 ###
 
+![](https://github.com/gnosia93/kf-llm-finetune/blob/main/images/wb-run-id.jpg)
+
 W&B Run ID를 3가지 단위로 나누는 핵심 이유는 "기록의 주체(만들어지는 산출물)가 완전히 다르기 때문" 이다.
 
 1. 공용 재료 분리 (1단계): 전처리된 데이터는 특정 모델의 소유물이 아니라, 이후 모든 모델이 똑같이 가져다 쓰는 공용 자산이므로 별도로 기록한다.
