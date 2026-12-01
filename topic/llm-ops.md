@@ -1,3 +1,8 @@
+## RAG 할루시네이션 ##
+
+
+---
+
 ![](https://github.com/gnosia93/kf-llm-finetune/blob/main/images/coreweave-llm-ops.jpg)
 
 1. LLM Observability (옵저버빌리티 / 트레이싱)
