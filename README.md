@@ -26,15 +26,17 @@ This workshop does not treat model training and MLOps as separate disciplines. I
 
 * [C5. 3단계 - DPO (선호도 정렬)](https://github.com/gnosia93/llm-pipeline/blob/main/topic/5-dpo-preference.md)
 
-* [C6. Pipeline](https://github.com/gnosia93/llm-pipeline/blob/main/topic/6-pipeline.md)
-    - [단계별 모델 평가](https://github.com/gnosia93/kf-llm-finetune/blob/main/topic/6-llm-evaluation-detail.md)
-
-* [C7. 운영 모델 배포]
-
-* C8. Kubeflow Pipelines Concepts
+* C6. Kubeflow Pipelines Concepts
    - [파이프라인 핵심 개념 (Component & Artifact 전달)](https://github.com/gnosia93/llm-pipeline/blob/main/topic/a6-kf-pipeline.md)
    - [로컬 파이프라인 실행 예제](https://github.com/gnosia93/kf-llm-finetune/tree/main/pipeline)
    - [파이프라인 내 실험 추적(Experiment Tracking) 및 모델 등록(Model Registry) 연동](https://github.com/gnosia93/kf-llm-finetune/tree/main/pipeline/tracking)
+     
+* [C7. End-to-End LLM 파이프라인 통합](https://github.com/gnosia93/llm-pipeline/blob/main/topic/6-pipeline.md)
+    - CPT → SFT → DPO 워크플로우 조립
+    - [단계별 모델 자동 평가 및 Performance Gate](https://github.com/gnosia93/kf-llm-finetune/blob/main/topic/6-llm-evaluation-detail.md)
+
+* [C8. 운영 모델 배포]
+
       
 ### Appendix ###
 * [KF 실무 아키텍처 심화 Q&A](https://github.com/gnosia93/kf-llm-finetune/blob/main/topic/kf-deepdive.md)
