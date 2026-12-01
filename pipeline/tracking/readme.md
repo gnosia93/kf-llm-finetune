@@ -16,7 +16,7 @@
 #### [모델 평가 및 검증 (Model Evaluation & Validation)](https://github.com/gnosia93/kf-llm-finetune/blob/main/pipeline/tracking/desc/model_evaluation_validation_criteria.md) ####
 학습에 전혀 쓰이지 않은 테스트(Test) 데이터로 최종 성능을 측정합니다(Accuracy, F1-score, RMSE 등). 새로 만든 모델(Challenger)이 현재 프로덕션에서 서비스 중인 기존 모델(Champion)보다 성능이 좋고 비즈니스 기준치를 넘는지 검증합니다.
 
-#### 모델 패키징 및 배포 (Model Packaging & Deployment) ####
+#### [모델 패키징 및 배포 (Model Packaging & Deployment)](https://github.com/gnosia93/kf-llm-finetune/blob/main/pipeline/tracking/desc/model_packaging_deployment_guide.md) ####
 검증을 통과한 모델을 모델 레지스트리(Model Registry)에 등록하고 'Production' 상태로 승격시킵니다. 실시간 API 서빙(KServe, Triton, FastAPI) 형태로 띄우거나, 주기적으로 대량 예측을 수행하는 배치(Batch) 추론 파이프라인에 연결합니다.
 
 #### 모니터링 및 지속적 재학습 (Monitoring & Continuous Training) ####
