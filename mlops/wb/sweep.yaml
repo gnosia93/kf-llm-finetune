@@ -1,0 +1,21 @@
+program: train.py
+project: wb-tutorial   # sweep run은 이 project에 기록된다
+name: digits-mlp-bayes
+method: bayes          # grid | random | bayes
+metric:
+  name: val/acc        # train.py에서 run.log()로 기록하는 키와 정확히 같아야 한다
+  goal: maximize
+parameters:            # 이름이 train.py의 argparse 인자와 같아야 한다
+  lr:
+    distribution: log_uniform_values
+    min: 0.0001
+    max: 0.1
+  batch_size:
+    values: [32, 64, 128]
+  hidden_dim:
+    values: [32, 64, 128, 256]
+  dropout:
+    distribution: uniform
+    min: 0.0
+    max: 0.5
+run_cap: 20            # 이 sweep에서 실행할 최대 run 수
