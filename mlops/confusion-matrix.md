@@ -25,5 +25,13 @@
 | **FN** (False Negative) | 실제 `3`인데 다른 숫자로 잘못 예측 | 3행의 나머지 값 합계 (모두 `0`) | **0** |
 | **TN** (True Negative) | 실제 `3`이 아닌 것을 `3`이 아니라고 예측 | 전체(180) - (TP + FP + FN) = 180 - 19 | **161** |
 
-* 앞 글자(True / False) = 모델 예측이 맞았는지(T) 틀렸는지(F)
+
 * 뒤 글자(Positive / Negative) = 모델이 내린 예측
+* 앞 글자(True / False) = 그 예측이 맞았는지(T) 틀렸는지(F)
+
+그 두 가지 규칙만 조합하면 4가지 용어가 100% 직관적으로 해석됩니다.
+* TP (True + Positive): 모델이 Positive(맞다)라고 예측했는데, 그 예측이 True(정답)임
+* FP (False + Positive): 모델이 Positive(맞다)라고 예측했는데, 그 예측이 False(오답)임
+* TN (True + Negative): 모델이 Negative(아니다)라고 예측했는데, 그 예측이 True(정답)임
+* FN (False + Negative): 모델이 Negative(아니다)라고 예측했는데, 그 예측이 False(오답)임
+
