@@ -6,7 +6,7 @@
 # 주의: 롤아웃 동안 pod 가 replicas + 1 개가 되므로 GPU 가 1장 더 있어야 한다 (maxSurge: 1).
 #
 # 처음 적용할 때는 MODEL_URI 를 hf://<모델 id> 로 두면 다운로드 없이 HF 모델로 뜬다 (첫 배포 전 자리 지킴이).
-#   kubectl apply -f pipelines/k8s/rbac.yaml -f pipelines/k8s/vllm-serving.yaml
+#   kubectl apply -f pipeline/k8s/rbac.yaml -f pipeline/k8s/vllm-serving.yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:

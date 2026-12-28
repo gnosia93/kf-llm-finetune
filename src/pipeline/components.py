@@ -1,4 +1,4 @@
-"""KFP v2 컴포넌트. 실제 로직은 pipelines/lib.py 와 저장소의 학습 스크립트에 있다.
+"""KFP v2 컴포넌트. 실제 로직은 pipeline/lib.py 와 저장소의 학습 스크립트에 있다.
 
 설계 원칙
   * 학습(train_*) 과 평가(eval_*) 와 관문(gate_*) 을 다른 컴포넌트로 나눈다.
@@ -18,7 +18,7 @@ import os
 from kfp import dsl
 from kfp.dsl import Artifact, Dataset, Input, Metrics, Model, Output
 
-# 파이프라인 이미지 (pipelines/Dockerfile). 컴파일할 때 PIPELINE_IMAGE 로 바꾼다.
+# 파이프라인 이미지 (pipeline/Dockerfile). 컴파일할 때 PIPELINE_IMAGE 로 바꾼다.
 IMAGE = os.environ.get("PIPELINE_IMAGE", "ghcr.io/your-org/llm-ft-pipeline:latest")
 COMMON = dict(base_image=IMAGE, install_kfp_package=False)   # kfp 는 이미지에 이미 들어 있다
 
@@ -28,7 +28,7 @@ COMMON = dict(base_image=IMAGE, install_kfp_package=False)   # kfp 는 이미지
 def init_mlflow_run(mlflow_uri: str, experiment: str, run_name: str, kfp_run_id: str, kfp_run_name: str,
                     params_json: str) -> str:
     import json
-    from pipelines import lib
+    from pipeline import lib
     return lib.start_parent_run(mlflow_uri, experiment, kfp_run_id, kfp_run_name, json.loads(params_json), run_name)
 
 
@@ -36,7 +36,7 @@ def init_mlflow_run(mlflow_uri: str, experiment: str, run_name: str, kfp_run_id:
 @dsl.component(**COMMON)
 def prepare_data(data_version: str, include_en: bool, cpt_max_tokens: int, replay_ratio: float,
                  n_general: int, data: Output[Dataset]):
-    """01 → 02 → 03 → 06. data_version 은 문서를 새로 받고 싶을 때 바꾸는 캐시 키 (값 자체는 기록용)."""
+    """01_download → 02_prepare_data → cpt/build_cpt → build_sft. data_version 은 문서를 새로 받고 싶을 때 바꾸는 캐시 키 (값 자체는 기록용)."""
     import os
     import subprocess
     work = "/tmp/work"
@@ -47,9 +47,9 @@ def prepare_data(data_version: str, include_en: bool, cpt_max_tokens: int, repla
     run = lambda cmd: subprocess.run(cmd, cwd=work, check=True, env={**os.environ, "LANGS": langs})
     run(["bash", "/app/01_download.sh"])
     run(["python", "/app/02_prepare_data.py", "--docs", docs[0], "--out", out])
-    run(["python", "/app/03_build_cpt.py", "--docs", *docs, "--out", out, "--max-tokens", str(cpt_max_tokens),
+    run(["python", "/app/cpt/build_cpt.py", "--docs", *docs, "--out", out, "--max-tokens", str(cpt_max_tokens),
          "--replay-ratio", str(replay_ratio)])
-    run(["python", "/app/06_build_sft.py", "--docs", docs[0], "--out", out, "--n-general", str(n_general)])
+    run(["python", "/app/build_sft.py", "--docs", docs[0], "--out", out, "--n-general", str(n_general)])
     data.metadata.update({"data_version": data_version, "langs": langs, "cpt_max_tokens": cpt_max_tokens})
 
 
@@ -60,7 +60,7 @@ def gate_data(data: Input[Dataset], mlflow_uri: str, experiment: str, parent_run
               metrics: Output[Metrics]) -> NamedTuple("GateOut", [("decision", str), ("summary", str)]):
     """Gate 1: 중복률 · 유효 샘플 수 · 토큰 분포 · 개인정보/금지어. 지표 계산이 가벼워서 평가와 관문을 한 컴포넌트에서 한다."""
     from collections import namedtuple
-    from pipelines import lib
+    from pipeline import lib
     m = lib.data_metrics(data.path, forbidden_words.split(","), tokenizer, cpt_max_tokens, sft_max_length)
     for k, v in m.items():
         if isinstance(v, (int, float)):
@@ -83,9 +83,9 @@ def train_cpt(data: Input[Dataset], base_model: str, full: bool, epochs: float, 
               mlflow_uri: str, experiment: str, model: Output[Model]) -> str:
     import shutil
     import subprocess
-    from pipelines import lib
+    from pipeline import lib
     work = "/tmp/cpt"
-    cmd = ["python", "/app/train_cpt_hf.py", "--model", base_model, "--data", f"{data.path}/cpt", "--output", work,
+    cmd = ["python", "/app/cpt/train_cpt_hf.py", "--model", base_model, "--data", f"{data.path}/cpt", "--output", work,
            "--epochs", str(epochs), "--max-length", str(max_length)] + (["--full"] if full else [])
     subprocess.run(cmd, check=True)
     shutil.copytree(f"{work}/final", model.path, dirs_exist_ok=True)   # 체크포인트는 올리지 않는다
@@ -99,7 +99,7 @@ def train_sft(cpt_model: Input[Model], data: Input[Dataset], full: bool, epochs:
               mlflow_uri: str, experiment: str, model: Output[Model]) -> str:
     import shutil
     import subprocess
-    from pipelines import lib
+    from pipeline import lib
     work = "/tmp/sft"
     cmd = ["python", "/app/train_sft_hf.py", "--model", cpt_model.path, "--data", f"{data.path}/sft",
            "--output", work, "--epochs", str(epochs)] + (["--full"] if full else [])
@@ -112,9 +112,9 @@ def train_sft(cpt_model: Input[Model], data: Input[Dataset], full: bool, epochs:
 @dsl.component(**COMMON)
 def build_preferences(sft_model: Input[Model], data: Input[Dataset], judge_api_base: str, judge_model: str,
                       n_prompts: int, pref: Output[Dataset]):
-    """SFT 모델의 답 K개 → 심판 채점 → chosen/rejected (08_build_pref.py)."""
+    """SFT 모델의 답 K개 → 심판 채점 → chosen/rejected (dpo/build_pref.py)."""
     import subprocess
-    subprocess.run(["python", "/app/08_build_pref.py", "--policy", sft_model.path,
+    subprocess.run(["python", "/app/dpo/build_pref.py", "--policy", sft_model.path,
                     "--sft-train", f"{data.path}/sft/train.jsonl", "--out", pref.path,
                     "--n-prompts", str(n_prompts), "--judge", "api",
                     "--api-base", judge_api_base, "--judge-model", judge_model], check=True)
@@ -123,12 +123,12 @@ def build_preferences(sft_model: Input[Model], data: Input[Dataset], judge_api_b
 @dsl.component(**COMMON)
 def train_dpo(sft_model: Input[Model], pref: Input[Dataset], beta: float, epochs: float,
               mlflow_uri: str, experiment: str, model: Output[Model]) -> str:
-    """LoRA DPO → 병합된 최종 모델 (train_dpo_hf.py 가 merge 후 저장)."""
+    """LoRA DPO → 병합된 최종 모델 (dpo/train_dpo_hf.py 가 merge 후 저장)."""
     import shutil
     import subprocess
-    from pipelines import lib
+    from pipeline import lib
     work = "/tmp/dpo"
-    subprocess.run(["python", "/app/train_dpo_hf.py", "--model", sft_model.path, "--data", pref.path,
+    subprocess.run(["python", "/app/dpo/train_dpo_hf.py", "--model", sft_model.path, "--data", pref.path,
                     "--output", work, "--beta", str(beta), "--epochs", str(epochs)], check=True)
     shutil.copytree(f"{work}/final", model.path, dirs_exist_ok=True)
     model.metadata.update({"stage": "dpo", "beta": beta})
@@ -140,7 +140,7 @@ def train_dpo(sft_model: Input[Model], pref: Input[Dataset], beta: float, epochs
 def eval_cpt(base_model: str, cpt_model: Input[Model], data: Input[Dataset], max_tokens: int,
              metrics: Output[Metrics]) -> str:
     import json
-    from pipelines import lib
+    from pipeline import lib
     m = lib.cpt_metrics(base_model, cpt_model.path, f"{data.path}/eval", max_tokens)
     for k, v in m.items():
         metrics.log_metric(k, v)
@@ -152,7 +152,7 @@ def eval_sft(sft_model: Input[Model], data: Input[Dataset], n_prompts: int, max_
              metrics: Output[Metrics], generations: Output[Artifact]) -> str:
     """생성 결과(generations)는 Gate 4 의 SFT 기준 답변으로 재사용한다 (같은 질문, 다시 생성하지 않음)."""
     import json
-    from pipelines import lib
+    from pipeline import lib
     rows = lib.eval_prompts(f"{data.path}/eval", n_prompts)
     gens = lib.generate_answers(sft_model.path, rows, max_new_tokens)
     with open(generations.path, "w", encoding="utf-8") as f:
@@ -168,7 +168,7 @@ def eval_sft(sft_model: Input[Model], data: Input[Dataset], n_prompts: int, max_
 def eval_dpo(dpo_model: Input[Model], sft_generations: Input[Artifact], judge_api_base: str, judge_model: str,
              max_new_tokens: int, metrics: Output[Metrics], generations: Output[Artifact]) -> str:
     import json
-    from pipelines import lib
+    from pipeline import lib
     sft_rows = lib.read_jsonl(sft_generations.path)
     dpo_gens = lib.generate_answers(dpo_model.path, sft_rows, max_new_tokens)
     with open(generations.path, "w", encoding="utf-8") as f:
@@ -187,7 +187,7 @@ def gate_cpt(metrics_json: str, train_run_id: str, mlflow_uri: str, experiment: 
              min_domain_ppl_drop: float, max_general_ppl_rise: float) -> NamedTuple("GateOut", [("decision", str), ("summary", str)]):
     import json
     from collections import namedtuple
-    from pipelines import lib
+    from pipeline import lib
     m = json.loads(metrics_json)
     checks = lib.cpt_checks(m, min_domain_ppl_drop, max_general_ppl_rise)
     decision, summary = lib.gate_outcome("Gate 2 (CPT)", checks)
@@ -200,7 +200,7 @@ def gate_sft(metrics_json: str, train_run_id: str, mlflow_uri: str, experiment: 
              min_stop_rate: float, min_avg_len: float, max_avg_len: float, max_format_error_rate: float) -> NamedTuple("GateOut", [("decision", str), ("summary", str)]):
     import json
     from collections import namedtuple
-    from pipelines import lib
+    from pipeline import lib
     m = json.loads(metrics_json)
     checks = lib.sft_checks(m, min_stop_rate, min_avg_len, max_avg_len, max_format_error_rate)
     decision, summary = lib.gate_outcome("Gate 3 (SFT)", checks)
@@ -213,7 +213,7 @@ def gate_dpo(metrics_json: str, train_run_id: str, mlflow_uri: str, experiment: 
              min_win_rate: float, max_len_increase: float) -> NamedTuple("GateOut", [("decision", str), ("summary", str)]):
     import json
     from collections import namedtuple
-    from pipelines import lib
+    from pipeline import lib
     m = json.loads(metrics_json)
     checks = lib.dpo_checks(m, min_win_rate, max_len_increase)
     decision, summary = lib.gate_outcome("Gate 4 (DPO)", checks)
@@ -226,7 +226,7 @@ def gate_dpo(metrics_json: str, train_run_id: str, mlflow_uri: str, experiment: 
 def register_model(model: Input[Model], train_run_id: str, mlflow_uri: str, experiment: str, parent_run_id: str,
                    model_name: str, alias: str, kfp_run_id: str) -> str:
     """병합된 DPO 모델을 Registry 에 등록하고 alias(기본 challenger) 를 붙인다. 아직 서비스에는 안 나간다."""
-    from pipelines import lib
+    from pipeline import lib
     version, source = lib.register_model(mlflow_uri, experiment, parent_run_id, model_name, model.uri, train_run_id,
                                          alias, {"kfp.run_id": kfp_run_id, "stage": "dpo"})
     print(f"등록: {model_name} v{version} ({alias}) ← {source}")
@@ -237,7 +237,7 @@ def register_model(model: Input[Model], train_run_id: str, mlflow_uri: str, expe
 def deploy_vllm(model_name: str, version: str, mlflow_uri: str, experiment: str, parent_run_id: str,
                 namespace: str, deployment: str, service_url: str, served_model: str, rollout_timeout_s: int):
     """@challenger 버전을 vLLM Deployment 에 롤링 배포 → 성공하면 @champion 으로 승격 (실패 시 롤백 + 예외)."""
-    from pipelines import lib
+    from pipeline import lib
     client, _ = lib.mlflow_client(mlflow_uri, experiment)
     source = client.get_model_version(model_name, version).source
     result = lib.deploy_rolling(deployment, namespace, source, version, service_url, served_model, rollout_timeout_s)
@@ -255,7 +255,7 @@ def notify(status: dsl.PipelineTaskFinalStatus, mlflow_uri: str, experiment: str
     """Slack 알림 + MLflow 부모 run 종료 상태 기록. 부모 run id 는 KFP run id 태그로 찾는다
     (종료 핸들러는 ExitHandler 안쪽 task 의 출력을 입력으로 받을 수 없다)."""
     import os
-    from pipelines import lib
+    from pipeline import lib
     state = status.state
     ok = state == "SUCCEEDED"
     parent, gates = None, []

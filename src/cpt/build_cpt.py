@@ -15,11 +15,13 @@
 import argparse
 import json
 import random
+import sys
 from importlib import import_module
 from pathlib import Path
 
 from transformers import AutoTokenizer
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/ (02_prepare_data, synth_qa)
 prep = import_module("02_prepare_data")
 
 PIECE_CHARS = 600   # 패킹 단위가 되는 문단 묶음 크기 (글자)

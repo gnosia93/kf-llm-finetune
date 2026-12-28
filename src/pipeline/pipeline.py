@@ -13,10 +13,10 @@
    │                              │ PASS
    └─ 5. MLflow Registry @challenger ─▶ 6. vLLM InitContainer 무중단 롤링 배포 → @champion
 
-  PIPELINE_IMAGE=<레지스트리>/llm-ft-pipeline:<태그> python -m pipelines.pipeline      # → pipelines/llm_ft_pipeline.yaml
-  python -m pipelines.pipeline --run --host https://<kubeflow>/pipeline               # 컴파일 + 실행 제출
+  PIPELINE_IMAGE=<레지스트리>/llm-ft-pipeline:<태그> python -m pipeline.pipeline      # → pipeline/llm_ft_pipeline.yaml
+  python -m pipeline.pipeline --run --host https://<kubeflow>/pipeline               # 컴파일 + 실행 제출
 
-필요한 Kubernetes 리소스 (pipelines/k8s/): secret llm-ft-secrets, 심판 vLLM, 서빙 vLLM Deployment, RBAC
+필요한 Kubernetes 리소스 (pipeline/k8s/): secret llm-ft-secrets, 심판 vLLM, 서빙 vLLM Deployment, RBAC
 """
 import argparse
 import json
@@ -25,7 +25,7 @@ from pathlib import Path
 
 from kfp import compiler, dsl, kubernetes
 
-from pipelines import components as c
+from pipeline import components as c
 
 SECRET = "llm-ft-secrets"
 # secret 키 → 환경변수. optional=True 라서 없는 키는 무시된다 (예: MinIO 를 안 쓰면 AWS_* 가 없어도 됨)
@@ -81,7 +81,7 @@ def llm_ft_pipeline(
     served_model: str = "k8s-ko",
     rollout_timeout_s: int = 1800,
     notify_on_success: bool = True,
-    # 심판 LLM (선호 데이터, Gate 4). pipelines/k8s/judge-vllm.yaml
+    # 심판 LLM (선호 데이터, Gate 4). pipeline/k8s/judge-vllm.yaml
     judge_api_base: str = "http://judge-vllm.llm-serving.svc.cluster.local:8000/v1",
     judge_model: str = "Qwen/Qwen2.5-7B-Instruct",
     # 데이터

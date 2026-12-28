@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """클러스터 없이 파이프라인 로직을 검사한다 (GPU 학습 제외).
 
-  python -m pipelines.selftest                 # 로컬 sqlite MLflow, 가짜 심판·가짜 Kubernetes
-  python -m pipelines.selftest --data data     # Gate 1 을 실제 데이터로
+  python -m pipeline.selftest                 # 로컬 sqlite MLflow, 가짜 심판·가짜 Kubernetes
+  python -m pipeline.selftest --data data     # Gate 1 을 실제 데이터로
 
 검사 항목
   1. Gate 1 지표 (실제 data/): 중복률, 유효 샘플 수, 개인정보 탐지 (+ 일부러 넣은 개인정보를 잡는지)
@@ -20,7 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from types import SimpleNamespace
 
-from pipelines import lib
+from pipeline import lib
 
 PASSED = []
 
@@ -38,7 +38,7 @@ def test_data(data_dir):
     keys = ("n_cpt", "n_sft", "dup_ratio", "valid_count", "pii_count", "cpt_tokens_p50", "cpt_tokens_p95",
             "cpt_tokens_max", "sft_tokens_p95", "sft_tokens_max", "overlength_ratio", "total_tokens")
     print(f"    {json.dumps({k: m[k] for k in keys}, ensure_ascii=False)}")
-    ok(m["cpt_tokens_max"] <= 8192, "토큰 분포: CPT 블록이 모두 8,192 토큰 이하 (03_build_cpt.py 패킹과 일치)")
+    ok(m["cpt_tokens_max"] <= 8192, "토큰 분포: CPT 블록이 모두 8,192 토큰 이하 (cpt/build_cpt.py 패킹과 일치)")
     ok(100 < m["sft_tokens_p50"] < m["sft_tokens_max"] <= 4096, "토큰 분포: SFT 대화 길이가 실제 토큰 수로 계산됨")
     ok(m["pii_count"] == 0, "쿠버네티스 문서의 예시 이메일·카드번호는 개인정보로 잡지 않음")
     hits = lib.find_pii("문의: hong.gildong@gmail.com, 010-1234-5678, 900101-1234567, 4532 0151 1283 0366, AKIAIOSFODNN7EXAMPL0 "

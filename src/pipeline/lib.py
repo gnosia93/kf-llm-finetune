@@ -1,7 +1,7 @@
 """KFP 파이프라인의 실제 로직. 컴포넌트(components.py)는 이 모듈을 호출하는 얇은 껍데기다.
 
-KFP 와 분리해 둔 이유: 컨테이너 이미지 안(/app/pipelines/lib.py)에서 그대로 import 되고,
-로컬에서도 KFP 없이 단위 테스트할 수 있다 (python -m pipelines.selftest).
+KFP 와 분리해 둔 이유: 컨테이너 이미지 안(/app/pipeline/lib.py)에서 그대로 import 되고,
+로컬에서도 KFP 없이 단위 테스트할 수 있다 (python -m pipeline.selftest).
 
 구성
   1. Quality Gate 공통        check / run_gate
@@ -203,8 +203,8 @@ def data_checks(m, max_dup_ratio=0.05, min_valid_count=10000, max_pii_count=0, m
 
 # ── 3. Gate 2: CPT ──────────────────────────────────────────────────────────
 def cpt_metrics(base_model, cpt_model, eval_dir, max_tokens=8192):
-    """BASE 와 CPT 의 perplexity 3종 (05_eval_cpt.py 의 CUDA 백엔드 재사용)."""
-    ev = import_module("05_eval_cpt")
+    """BASE 와 CPT 의 perplexity 3종 (cpt/eval_cpt.py 의 CUDA 백엔드 재사용)."""
+    ev = import_module("cpt.eval_cpt")
     backend = ev.CUDABackend()
     ppl = {}
     for label, tuned in [("base", None), ("cpt", cpt_model)]:
@@ -244,7 +244,7 @@ def eval_prompts(eval_dir, n, seed=0):
 
 
 def generate_answers(model_path, rows, max_new_tokens=512, batch_size=16):
-    """[{"answer", "n_tokens", "stopped"}] — greedy, repetition_penalty 1.1 (07_eval_sft.py 와 같은 조건)."""
+    """[{"answer", "n_tokens", "stopped"}] — greedy, repetition_penalty 1.1 (eval_sft.py 와 같은 조건)."""
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -542,7 +542,7 @@ def set_model(dep, uri, version):
                 e.value = uri
                 found = True
     if not found:
-        raise RuntimeError(f"Deployment 에 {MODEL_URI_ENV} 환경변수가 없습니다 (pipelines/k8s/vllm-serving.yaml 참고)")
+        raise RuntimeError(f"Deployment 에 {MODEL_URI_ENV} 환경변수가 없습니다 (pipeline/k8s/vllm-serving.yaml 참고)")
     dep.spec.template.metadata.annotations = {**(dep.spec.template.metadata.annotations or {}),
                                               VERSION_ANNOTATION: str(version)}
 

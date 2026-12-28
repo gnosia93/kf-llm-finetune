@@ -23,12 +23,14 @@
 import argparse
 import json
 import random
+import sys
 import re
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from importlib import import_module
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/ (02_prepare_data, synth_qa)
 prep = import_module("02_prepare_data")
 
 JUDGE_PROMPT = """당신은 쿠버네티스 한국어 Q&A 답변을 채점하는 엄격한 심사위원입니다.

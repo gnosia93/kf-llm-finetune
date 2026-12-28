@@ -1,7 +1,7 @@
 # 파이프라인의 모든 단계가 쓰는 이미지 (학습 · 평가 · 관문 · 배포).
-#   docker build -f pipelines/Dockerfile -t <레지스트리>/llm-ft-pipeline:<태그> .
+#   docker build -f pipeline/Dockerfile -t <레지스트리>/llm-ft-pipeline:<태그> .
 #   docker push <레지스트리>/llm-ft-pipeline:<태그>
-#   PIPELINE_IMAGE=<레지스트리>/llm-ft-pipeline:<태그> python -m pipelines.pipeline
+#   PIPELINE_IMAGE=<레지스트리>/llm-ft-pipeline:<태그> python -m pipeline.pipeline
 # Linux 용 PyPI torch 휠에는 CUDA 런타임이 들어 있어서 CUDA 베이스 이미지가 필요 없다 (노드에 NVIDIA 드라이버만 있으면 됨).
 FROM python:3.12-slim
 
