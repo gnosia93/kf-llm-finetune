@@ -146,14 +146,35 @@ def api_scores(args, item, rng):
     tpl = JUDGE_PROMPT if item["kind"] == "k8s" else GENERAL_JUDGE_PROMPT
     prompt = tpl.format(question=item["messages"][1]["content"], reference=item["reference"][:3000], answers=answers)
     text = synth.call(args.api_base, args.api_key, args.judge_model, prompt, temperature=0.0)
-    m = re.search(r"\{.*\}", text, re.S)
-    shuffled = json.loads(m.group(0))["scores"] if m else []
-    if len(shuffled) != len(order):
+    shuffled = parse_scores(text)
+    if shuffled is None or len(shuffled) != len(order):
         return None
     scores = [0.0] * len(order)
     for j, i in enumerate(order):
-        scores[i] = float(shuffled[j])
+        scores[i] = shuffled[j]
     return scores
+
+
+def parse_scores(text):
+    """심판 출력에서 {"scores": [...]} 를 읽는다. JSON 뒤에 설명이 붙거나(Extra data),
+    점수가 {"답변1": 8} 처럼 객체로 오거나, "8점" 같은 문자열로 와도 숫자만 꺼낸다. 못 읽으면 None."""
+    dec = json.JSONDecoder()
+    for m in re.finditer(r"\{", text):
+        try:
+            obj, _ = dec.raw_decode(text, m.start())
+        except json.JSONDecodeError:
+            continue
+        if isinstance(obj, dict) and isinstance(obj.get("scores"), list):
+            out = []
+            for v in obj["scores"]:
+                if isinstance(v, dict):
+                    v = next((x for x in v.values() if isinstance(x, (int, float, str))), None)
+                n = re.search(r"-?\d+(?:\.\d+)?", str(v)) if v is not None else None
+                if n is None:
+                    return None
+                out.append(float(n.group(0)))
+            return out
+    return None
 
 
 def judge(args, items):
