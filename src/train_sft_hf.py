@@ -13,6 +13,7 @@ CPT 와 다른 점
   - 학습률: CPT 보다 작게 (full 1e-5). 형식만 가르치고 CPT 로 넣은 지식은 덜 건드린다.
   - 종료 토큰: Qwen2.5 base 의 EOS 는 <|endoftext|> 이지만 chat template 의 턴 끝은 <|im_end|> 다.
                저장할 때 generation_config 에 <|im_end|> 를 EOS 로 추가해야 답변 뒤에서 멈춘다.
+               base 모델의 <|im_end|> 임베딩은 학습 전에 <|endoftext|> 행으로 초기화한다 (init_im_end).
 """
 import argparse
 
@@ -21,6 +22,24 @@ from datasets import load_dataset
 from peft import LoraConfig
 from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig
 from trl import SFTConfig, SFTTrainer
+
+
+def init_im_end(model, tokenizer):
+    """base 모델의 <|im_end|> 임베딩은 거의 학습되지 않은 작은 벡터다 (Qwen2.5-3B: 크기 0.38, 평균 1.09).
+    3B 는 lm_head 와 묶여 있고 all-linear LoRA 는 embed_tokens/lm_head 를 학습하지 않으므로, 그대로 두면
+    모델이 답변 끝을 알아도 <|im_end|> 를 낼 수 없다 (엉뚱한 토큰 + "assistant" 턴을 이어 씀, stop_rate 0).
+    잘 학습된 종료 토큰 <|endoftext|> 의 행으로 초기화한다. 이미 학습된 모델(instruct 등)은 건드리지 않는다."""
+    im_end = tokenizer.convert_tokens_to_ids("<|im_end|>")
+    eot = tokenizer.convert_tokens_to_ids("<|endoftext|>")
+    emb_in, emb_out = model.get_input_embeddings().weight, model.get_output_embeddings().weight
+    norm, mean = emb_in[im_end].float().norm().item(), emb_in.float().norm(dim=1).mean().item()
+    if norm >= 0.5 * mean:
+        return
+    with torch.no_grad():
+        emb_in[im_end] = emb_in[eot]
+        if emb_out.data_ptr() != emb_in.data_ptr():   # 묶여 있지 않은 모델(7B 등)은 lm_head 도
+            emb_out[im_end] = emb_out[eot]
+    print(f"<|im_end|> 임베딩 초기화: 크기 {norm:.3f} (평균 {mean:.3f}) → <|endoftext|> 행 복사")
 
 
 def to_prompt_completion(example):
@@ -56,6 +75,8 @@ def main():
         "validation": f"{args.data}/valid.jsonl",
     })
     ds = ds.map(to_prompt_completion, remove_columns=["messages"])
+
+    init_im_end(model, tokenizer)
 
     peft_config = None
     if not args.full:
