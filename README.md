@@ -12,40 +12,49 @@ This workshop does not treat model training and MLOps as separate disciplines. I
 * GPU & Performance Optimization: LoRA, MFU 분석 및 대규모 GPU 트러블슈팅
 
 
-![](https://github.com/gnosia93/llm-train-ft/blob/main/images/llm-pipeline.jpg)
+![원본 다이어그램](images/llm-pipeline.jpg)
 
-* [C0. 환경설정]
+```mermaid
+flowchart LR
+ A[Kubernetes 문서 전처리] --> B[CPT · 8192토큰 패킹] --> C[SFT · 지시 이행 학습] --> D[선호 응답 쌍 생성] --> E[DPO · 선호도 정렬] --> F{최종 품질 게이트}
+ F -->|통과| G[모델 등록]
+ F -->|실패| H[후속 단계 중단]
+```
 
-* [C1. 개념](https://github.com/gnosia93/kf-llm-pipeline/blob/main/topic/1-concepts.md)
+> **검토 결과** 원본의 4K 표기를 현재 CPT 기본값인 8,192토큰으로 수정했습니다. 최종 배포 기준의 ‘치명적 환각 0%’는 실제 품질 게이트로 바꿨습니다. 게이트 실패 시 후속 단계가 중단되며 재학습은 별도 실행입니다.
 
-* [C2. 데이터 전처리](https://github.com/gnosia93/kf-llm-adaptation/blob/main/topic/2-pre-processing.md)
+* C0. 환경 설정 (실습 문서 준비 중)
 
-* [C3. 1단계 - Continued Pre-Training (쿠버네티스 배우기)](https://github.com/gnosia93/llm-train-ft/blob/main/topic/3-cpt.md)
+* [C1. 개념](topic/1-concepts.md)
 
-* [C4. 2단계 - Supervised Fine-Tuning (대화 스킬 배우기)](https://github.com/gnosia93/llm-train-ft/blob/main/topic/4-sft.md)
+* [C2. 데이터 전처리](topic/2-pre-processing.md)
 
-* [C5. 3단계 - DPO (선호도 정렬)](https://github.com/gnosia93/llm-pipeline/blob/main/topic/5-dpo-preference.md)
+* [C3. 1단계 - Continued Pre-Training (쿠버네티스 배우기)](topic/3-cpt.md)
+
+* [C4. 2단계 - Supervised Fine-Tuning (대화 및 지시 이행 학습)](topic/4-sft.md)
+
+* [C5. 3단계 - DPO (선호도 정렬)](topic/5-dpo-preference.md)
 
 * C6. Kubeflow Pipelines Concepts
-   - [파이프라인 핵심 개념 (Component & Artifact 전달)](https://github.com/gnosia93/llm-pipeline/blob/main/topic/a6-kf-pipeline.md)
-   - [로컬 파이프라인 실행 예제](https://github.com/gnosia93/kf-llm-finetune/tree/main/pipeline)
-   - [파이프라인 내 실험 추적(Experiment Tracking) 및 모델 등록(Model Registry) 연동](https://github.com/gnosia93/kf-llm-finetune/tree/main/pipeline/tracking)
-     
-* [C7. End-to-End LLM 파이프라인 통합](https://github.com/gnosia93/llm-pipeline/blob/main/topic/6-pipeline.md)
+   - [파이프라인 핵심 개념 (Component & Artifact 전달)](topic/a6-kf-pipeline.md)
+   - [로컬 파이프라인 실행 예제](pipeline)
+   - [파이프라인 내 실험 추적(Experiment Tracking) 및 모델 등록(Model Registry) 연동](pipeline/tracking)
+
+* [C7. End-to-End LLM 파이프라인 통합](topic/6-pipeline.md)
     - CPT → SFT → DPO 워크플로우 조립
-    - [단계별 모델 자동 평가 및 Performance Gate](https://github.com/gnosia93/kf-llm-finetune/blob/main/topic/6-llm-evaluation-detail.md)
+    - [단계별 모델 자동 평가 및 품질 게이트](topic/6-llm-evaluation-detail.md)
 
-* [C8. 운영 모델 배포]
+* [C8. 운영 모델 배포](llm_alignment_rag_vllm_guide.md)
 
-      
+
 ### Appendix ###
-* [KF 실무 아키텍처 심화 Q&A](https://github.com/gnosia93/kf-llm-finetune/blob/main/topic/kf-deepdive.md)
-* [KF Subprojects](https://github.com/gnosia93/kf-llm-finetune/blob/main/topic/a8-kf-sub-projects.md)
-* [LoRA (Low-Rank Adaptation) 핵심 원리](https://github.com/gnosia93/llm-train-ft/blob/main/topic/a1-lora.md)
-* [LR Schedule & Weight Decay](https://github.com/gnosia93/llm-train-ft/blob/main/topic/a2-lr-schedule.md)
-* [딥러닝 트러블슈팅 가이드](https://github.com/gnosia93/llm-train-ft/blob/main/topic/a3-top-20.md)
-* [Reward Model(보상/채점 모델) 만들기](https://github.com/gnosia93/llm-train-ft/blob/main/topic/a4-reward-model.md) 
-* [Model FLOPs Utilization](https://github.com/gnosia93/llm-pipeline/blob/main/topic/a5-mfu-calc.md)
-* [A100 vs H100](https://github.com/gnosia93/kf-llm-pipeline/blob/main/topic/a7-a100_vs_h100.md) / [EC2 사양 비교](https://github.com/gnosia93/vlm-distillation/blob/main/ec2-price.md)
-* [Regex](https://github.com/gnosia93/kf-llm-adaptation/blob/main/topic/8-regex.md)
-* [LLM 애플리케이션 운영의 4대 영역](https://github.com/gnosia93/kf-llm-finetune/blob/main/topic/llm-ops.md)
+* [KF 실무 아키텍처 심화 Q&A](topic/kf-deepdive.md)
+* [KF Subprojects](topic/a8-kf-sub-projects.md)
+* [LoRA (Low-Rank Adaptation) 핵심 원리](topic/a1-lora.md)
+* [LR Schedule & Weight Decay](topic/a2-lr-schedule.md)
+* [딥러닝 트러블슈팅 가이드](topic/a3-top-20.md)
+* [Reward Model(보상/채점 모델) 만들기](topic/a4-reward-model.md)
+* [Model FLOPs Utilization](topic/a5-mfu-calc.md)
+* [A100 vs H100](topic/a7-a100_vs_h100.md) / [EC2 사양 비교](https://github.com/gnosia93/vlm-distillation/blob/main/ec2-price.md)
+* [Regex](topic/8-regex.md)
+* [LLM 애플리케이션 운영의 4대 영역](topic/llm-ops.md)

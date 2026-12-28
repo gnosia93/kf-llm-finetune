@@ -59,7 +59,7 @@ L40S 기준 예상은 수십 분대다. 정확한 값은 강사가 리허설로 
 
 ### 4. 학습 실행 ###
 
-* https://github.com/gnosia93/llm-train-ft/blob/main/src/train_cpt_hf.py
+* [train_cpt_hf.py](../src/cpt/train_cpt_hf.py)
   
 ```python
 MODE = "--full"
@@ -67,7 +67,7 @@ EPOCHS = 4
 EXTRA = ""
 ...
 subprocess.run(
-    f"nohup .venv/bin/python train_cpt_hf.py {MODE} --epochs {EPOCHS} --max-length {MAX_TOKENS} {EXTRA} > logs/train.log 2>&1 &",
+    f"nohup .venv/bin/python cpt/train_cpt_hf.py {MODE} --epochs {EPOCHS} --max-length {MAX_TOKENS} {EXTRA} > logs/train.log 2>&1 &",
     shell=True,
 )
 ```
@@ -97,7 +97,7 @@ watch -n 2 nvidia-smi
 
 ### 5. 평가 (evaluation) ###
 
-* https://github.com/gnosia93/llm-train-ft/blob/main/src/eval_cpt.py
+* [eval_cpt.py](../src/cpt/eval_cpt.py)
 
 #### 5.1 perplexity 및 Probe 문장 생성 ####
 ```

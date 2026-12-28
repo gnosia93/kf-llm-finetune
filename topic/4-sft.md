@@ -37,7 +37,7 @@ Qwen2.5 는 아래 형식을 쓰고, base 토크나이저에도 같은 template 
 
 ### 3. Loss 계산 ###
 
-![](https://github.com/gnosia93/llm-train-ft/blob/main/images/loss-sft.png)
+![](../images/loss-sft.png)
 
 질문까지 학습하면 모델이 **질문을 만들어 내는 법**까지 배우느라 용량을 쓴다. 그리고 질문이 길고 답이 짧은 데이터에서는 loss 의 대부분이 질문에서 나와 답변 학습이 약해진다.
 이를 방지하기 위해서 prompt 의 labels 를 `-100` 으로 설정한다.
@@ -57,7 +57,7 @@ Qwen2.5 는 아래 형식을 쓰고, base 토크나이저에도 같은 template 
 
 ### 4. 지시 데이터 설계 ###
 
-모델에게 질문하고 대답하는 법(SFT)을 가르치기 위해, [build_sft.py](https://github.com/gnosia93/llm-train-ft/blob/main/src/build_sft.py) 스크립트는 네 가지 자료를 모아 대화 형식([system, user, assistant])으로 훈련 데이터를 조립한다.
+모델에게 질문하고 대답하는 법(SFT)을 가르치기 위해, [build_sft.py](../src/build_sft.py) 스크립트는 네 가지 자료를 모아 대화 형식([system, user, assistant])으로 훈련 데이터를 조립한다.
 구체적으로는 핵심 용어의 짧은 정의를 묻는 데이터(312개), 명령어와 코드가 포함된 긴 매뉴얼 설명(최대 1,500개), 일상 대화 능력을 유지하기 위한 기존 한국어 대화 데이터(kullm-v2, 1,200개)를 기본으로 섞는다. 여기에 필요시 성능이 좋은 큰 AI가 문서를 읽고 생성한 다양한 가상 질의응답을 추가한다.
 
 > [!TIP]
@@ -132,7 +132,7 @@ tail -f logs/train_sft.log
 
 ### 7. 모델 학습 평가하기 ###
 
-[**`src/eval_sft.py`**](https://github.com/gnosia93/llm-train-ft/blob/main/src/eval_sft.py)
+[**`src/eval_sft.py`**](../src/eval_sft.py)
 
 SFT 학습이 끝나면 평가 스크립트(07_eval_sft.py)를 실행해 기존 모델(INSTRUCT, CHATVEC)과 우리가 학습시킨 모델(SFT)의 성능을 비교합니다. 평가는 크게 세 가지 숫자와 실제 생성된 답변을 직접 읽어보는 방식으로 진행한다.
 먼저 숫자로 확인하는 세 가지 핵심 지표는 다음과 같습니다.
