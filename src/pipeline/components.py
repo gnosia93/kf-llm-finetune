@@ -257,7 +257,7 @@ def notify(status: dsl.PipelineTaskFinalStatus, mlflow_uri: str, experiment: str
     import os
     from pipeline import lib
     state = status.state
-    ok = state == "SUCCEEDED"
+    ok = state in ("SUCCEEDED", "COMPLETE")   # KFP 2.x 백엔드는 성공을 "COMPLETE" 로 넘긴다 (2.18 에서 확인)
     parent, gates = None, []
     try:
         client, parent = lib.find_parent_run(mlflow_uri, experiment, kfp_run_id)
